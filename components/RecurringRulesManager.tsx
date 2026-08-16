@@ -255,7 +255,8 @@ export default function RecurringRulesManager({
           Nenhuma fixa cadastrada. Clique em “+ Nova fixa”.
         </p>
       ) : (
-        <table className="w-full text-sm">
+        <div className="nb-scroll -mx-1 px-1">
+        <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
               <th className="pb-2.5 text-center font-bold">Pago</th>
@@ -329,6 +330,7 @@ export default function RecurringRulesManager({
             })}
           </tbody>
         </table>
+        </div>
       )}
 
       <p className="mt-4 text-xs text-muted">

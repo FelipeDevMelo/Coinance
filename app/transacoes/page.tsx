@@ -106,16 +106,14 @@ export default function Transacoes() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <header className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-            Transações
-          </h1>
-          <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
-            Extrato sincronizado via Pluggy
-          </p>
-        </div>
-        <div className="flex items-start gap-2">
+      <header className="mb-5">
+        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
+          Transações
+        </h1>
+        <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
+          Extrato sincronizado via Pluggy
+        </p>
+        <div className="mt-3 flex flex-wrap items-start gap-2">
           <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
           <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
         </div>
@@ -162,73 +160,73 @@ export default function Transacoes() {
         <span className="nb-chip bg-surface-2 px-2 py-1 text-ink">saldo {BRL.format(inc - exp)}</span>
       </section>
 
-      <section className="nb-card p-5">
-        {rows.length === 0 ? (
+      {rows.length === 0 ? (
+        <section className="nb-card p-5">
           <p className="py-6 text-center text-sm font-semibold text-muted">
             {data.transactions.length === 0
               ? "Nenhuma transação ainda. Conecte uma conta pra o sync trazer o extrato."
               : "Nenhuma transação bate com os filtros."}
           </p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
-                <th className="pb-2.5 font-bold">Data</th>
-                <th className="pb-2.5 font-bold">Descrição</th>
-                <th className="pb-2.5 font-bold">Categoria</th>
-                <th className="pb-2.5 font-bold">Conta</th>
-                <th className="pb-2.5 text-center font-bold" title="Transferência interna (fora dos totais)">
-                  Transf.
-                </th>
-                <th className="pb-2.5 text-right font-bold">Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((t) => (
-                <tr
-                  key={t.id}
-                  className={`border-b border-hairline last:border-0 ${t.isTransfer ? "opacity-50" : ""}`}
+        </section>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {rows.map((t) => (
+            <li
+              key={t.id}
+              className={`nb-card p-3.5 ${t.isTransfer ? "opacity-55" : ""}`}
+            >
+              {/* Linha 1: descrição + valor */}
+              <div className="flex items-start justify-between gap-3">
+                <span className="min-w-0 flex-1 break-words text-sm font-bold text-ink">
+                  {t.description}
+                </span>
+                <span
+                  className={`shrink-0 tnum text-base font-black ${
+                    t.isTransfer
+                      ? "text-muted"
+                      : t.type === "income"
+                      ? "text-good"
+                      : "text-ink"
+                  }`}
                 >
-                  <td className="py-2.5 tnum font-semibold text-ink-2">
-                    {t.date.split("-").reverse().join("/")}
-                  </td>
-                  <td className="py-2.5 font-semibold text-ink">{t.description}</td>
-                  <td className="py-2.5">
-                    <select
-                      value={t.categoryId ?? ""}
-                      onChange={(e) => recategorize(t.id, e.target.value)}
-                      className="nb-input max-w-[11rem] px-2 py-1 text-xs text-ink-2"
-                    >
-                      <option value="">— sem —</option>
-                      {data.categories.map((c) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="py-2.5 text-ink-2">{accName(t.accountId)}</td>
-                  <td className="py-2.5 text-center">
-                    <input
-                      type="checkbox"
-                      checked={t.isTransfer}
-                      onChange={(e) => toggleTransfer(t.id, e.target.checked)}
-                      className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
-                      title="Marcar como transferência interna (não conta como gasto/receita)"
-                    />
-                  </td>
-                  <td
-                    className={`py-2.5 text-right tnum font-bold ${
-                      t.isTransfer ? "text-muted" : t.type === "income" ? "text-good" : "text-ink"
-                    }`}
-                  >
-                    {t.type === "income" ? "+" : "−"}
-                    {BRL.format(t.amount)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+                  {t.type === "income" ? "+" : "−"}
+                  {BRL.format(t.amount)}
+                </span>
+              </div>
+
+              {/* Linha 2: data · conta */}
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-wide text-muted">
+                <span className="tnum">{t.date.split("-").reverse().join("/")}</span>
+                <span>·</span>
+                <span>{accName(t.accountId)}</span>
+              </div>
+
+              {/* Linha 3: categoria + transferência */}
+              <div className="mt-2.5 flex items-center gap-2">
+                <select
+                  value={t.categoryId ?? ""}
+                  onChange={(e) => recategorize(t.id, e.target.value)}
+                  className="nb-input min-w-0 flex-1 px-2 py-2 text-xs text-ink-2"
+                >
+                  <option value="">— sem categoria —</option>
+                  {data.categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <label className="flex shrink-0 items-center gap-1.5 border-2 border-hairline px-2.5 py-2 text-[10px] font-bold uppercase tracking-wide text-muted">
+                  <input
+                    type="checkbox"
+                    checked={t.isTransfer}
+                    onChange={(e) => toggleTransfer(t.id, e.target.checked)}
+                    className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
+                  />
+                  Transf.
+                </label>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

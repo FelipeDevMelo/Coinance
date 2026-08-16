@@ -246,7 +246,8 @@ export default function InstallmentsManager({
           Nenhuma compra parcelada. Clique em “+ Nova compra parcelada”.
         </p>
       ) : (
-        <table className="w-full text-sm">
+        <div className="nb-scroll -mx-1 px-1">
+        <table className="w-full min-w-[40rem] text-sm">
           <thead>
             <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
               <th className="pb-2.5 text-center font-bold">Pago</th>
@@ -327,6 +328,7 @@ export default function InstallmentsManager({
             })}
           </tbody>
         </table>
+        </div>
       )}
 
       <p className="mt-4 text-xs text-muted">

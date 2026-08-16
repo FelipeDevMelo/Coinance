@@ -69,12 +69,34 @@
   --critical: #d83a3a;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body {
   background-color: var(--plane);
   color: var(--text-primary);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  /* comportamento de app: sem "puxar pra atualizar" acidental, sem overflow lateral */
+  overscroll-behavior-y: none;
+  overflow-x: hidden;
+}
+
+/* Sem realce azul de toque; sem delay de 300ms em toques */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+select,
+input,
+label {
+  touch-action: manipulation;
 }
 
 /* Grid pontilhado — adorno de fundo característico do neobrutalismo */
@@ -208,5 +230,19 @@ body {
     height: 1rem;
     background: var(--accent);
     border: 2px solid var(--border-strong);
+  }
+
+  /* Scroll horizontal pra tabelas largas dentro de um card (mobile) */
+  .nb-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Em telas de toque o hover-pop "gruda" — neutraliza fora de dispositivos com mouse */
+@media (hover: none) {
+  .nb-pop:hover {
+    transform: none;
+    box-shadow: 6px 6px 0 0 var(--shadow);
   }
 }

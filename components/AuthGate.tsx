@@ -3,12 +3,19 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import AppShell from "@/components/AppShell";
 
 // Portão de autenticação. Enquanto não houver sessão, mostra o login por
-// magic link. As telas (children) só montam autenticadas — então as queries
-// já saem com o JWT do usuário e o RLS deixa passar as linhas dele.
+// e-mail + senha. Autenticado, monta a casca mobile (AppShell) ao redor das
+// telas — então as queries já saem com o JWT do usuário e o RLS deixa passar.
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+
+  // Aplica o tema salvo (dark é o default) já no login, não só no app.
+  useEffect(() => {
+    const isLight = localStorage.getItem("theme") === "light";
+    document.documentElement.classList.toggle("light", isLight);
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -27,18 +34,12 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   if (!session) return <LoginForm />;
 
   return (
-    <>
-      <div className="mb-4 flex items-center justify-end gap-3 text-xs text-muted">
-        <span className="tnum font-semibold">{session.user.email}</span>
-        <button
-          onClick={() => supabase!.auth.signOut()}
-          className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px]"
-        >
-          Sair
-        </button>
-      </div>
+    <AppShell
+      email={session.user.email}
+      onSignOut={() => supabase!.auth.signOut()}
+    >
       {children}
-    </>
+    </AppShell>
   );
 }
 

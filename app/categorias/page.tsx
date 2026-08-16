@@ -306,7 +306,8 @@ export default function Categorias() {
             Nenhuma categoria ainda.
           </p>
         ) : (
-          <table className="w-full text-sm">
+          <div className="nb-scroll -mx-1 px-1">
+          <table className="w-full min-w-[32rem] text-sm">
             <thead>
               <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
                 <th className="pb-2.5 font-bold">Cor</th>
@@ -390,6 +391,7 @@ export default function Categorias() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </div>
