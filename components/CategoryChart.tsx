@@ -12,13 +12,17 @@ export default function CategoryChart({ data }: { data: CategorySlice[] }) {
   const total = data.reduce((a, s) => a + s.total, 0);
   const hex = (v: string) => (colors as Record<string, string>)[v] ?? "#888";
 
+  // Mês corrente (o donut já vem filtrado pelo mês atual).
+  const mes = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date());
+  const mesLabel = mes.charAt(0).toUpperCase() + mes.slice(1);
+
   return (
     <div className="nb-card nb-pop p-5">
       <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
         Onde estou gastando
       </h2>
       <p className="mb-4 ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-        Março · por categoria
+        {mesLabel} · por categoria
       </p>
 
       <div className="flex flex-col items-center gap-6 sm:flex-row">

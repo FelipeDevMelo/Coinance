@@ -15,7 +15,7 @@ export default function AppShell({
 }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
-      <main className="flex-1 px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))]">
+      <main className="flex-1 px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))]">
         {children}
       </main>
       <MobileNav email={email} onSignOut={onSignOut} />

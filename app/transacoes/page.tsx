@@ -120,36 +120,38 @@ export default function Transacoes() {
       </header>
 
       {/* Filtros */}
-      <section className="nb-card mb-4 flex flex-wrap items-center gap-2 p-4">
+      <section className="nb-card mb-4 p-4">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Buscar descrição…"
-          className="nb-input flex-1 px-3 py-2 text-sm"
+          className="nb-input mb-2 w-full px-3 py-2 text-sm"
         />
-        <select value={month} onChange={(e) => setMonth(e.target.value)} className="nb-input px-2 py-2 text-sm">
-          <option value="">Todos os meses</option>
-          {months.map((m) => (
-            <option key={m} value={m}>{ymLabel(m)}</option>
-          ))}
-        </select>
-        <select value={cat} onChange={(e) => setCat(e.target.value)} className="nb-input px-2 py-2 text-sm">
-          <option value="">Todas categorias</option>
-          {data.categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-        <select value={acc} onChange={(e) => setAcc(e.target.value)} className="nb-input px-2 py-2 text-sm">
-          <option value="">Todas contas</option>
-          {data.accounts.map((a) => (
-            <option key={a.id} value={a.id}>{a.name}</option>
-          ))}
-        </select>
-        {hasFilter && (
-          <button onClick={clearFilters} className="nb-btn nb-btn-ghost px-3 py-2 text-xs">
-            Limpar
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <select value={month} onChange={(e) => setMonth(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
+            <option value="">Todos os meses</option>
+            {months.map((m) => (
+              <option key={m} value={m}>{ymLabel(m)}</option>
+            ))}
+          </select>
+          <select value={cat} onChange={(e) => setCat(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
+            <option value="">Todas categorias</option>
+            {data.categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+          <select value={acc} onChange={(e) => setAcc(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
+            <option value="">Todas contas</option>
+            {data.accounts.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+          {hasFilter && (
+            <button onClick={clearFilters} className="nb-btn nb-btn-ghost px-3 py-2 text-xs">
+              Limpar
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Resumo do filtro */}

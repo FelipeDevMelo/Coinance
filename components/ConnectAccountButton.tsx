@@ -61,7 +61,7 @@ export default function ConnectAccountButton({
     !document.documentElement.classList.contains("light");
 
   return (
-    <div className="flex flex-col items-end gap-1.5">
+    <div className="flex flex-col items-start gap-1.5">
       <button
         onClick={start}
         disabled={loading}

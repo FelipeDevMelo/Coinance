@@ -99,11 +99,11 @@ label {
   touch-action: manipulation;
 }
 
-/* Grid pontilhado — adorno de fundo característico do neobrutalismo */
+/* Grid pontilhado — adorno de fundo característico do neobrutalismo.
+   Sem background-attachment: fixed (trava/pisca no scroll do iOS Safari). */
 body {
   background-image: radial-gradient(var(--dot) 1.5px, transparent 1.6px);
   background-size: 22px 22px;
-  background-attachment: fixed;
 }
 
 /* tabular-nums só onde números precisam alinhar */

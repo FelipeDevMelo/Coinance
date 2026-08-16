@@ -25,7 +25,7 @@ export default function SyncNowButton({ onSynced }: { onSynced?: () => void }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1.5">
+    <div className="flex flex-col items-start gap-1.5">
       <button onClick={go} disabled={busy} className="nb-btn nb-btn-ghost px-3 py-2 text-sm">
         {busy ? "Sincronizando…" : "↻ Sincronizar agora"}
       </button>

@@ -95,30 +95,32 @@ export default function Metas() {
       {/* Nova meta */}
       <section className="nb-card mb-6 p-5">
         <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">Nova meta</h2>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nome (ex.: Reserva de emergência)"
-            className="nb-input flex-1 px-3 py-2 text-sm"
+            className="nb-input w-full px-3 py-2 text-sm"
           />
-          <input
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            inputMode="decimal"
-            placeholder="Alvo (R$)"
-            className="nb-input w-32 px-3 py-2 text-sm tnum"
-          />
-          <input
-            value={current}
-            onChange={(e) => setCurrent(e.target.value)}
-            inputMode="decimal"
-            placeholder="Já tenho (R$)"
-            className="nb-input w-32 px-3 py-2 text-sm tnum"
-          />
-          <button onClick={add} disabled={busy} className="nb-btn nb-btn-primary px-4 py-2 text-xs">
-            Criar
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              inputMode="decimal"
+              placeholder="Alvo (R$)"
+              className="nb-input min-w-[7rem] flex-1 px-3 py-2 text-sm tnum"
+            />
+            <input
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              inputMode="decimal"
+              placeholder="Já tenho (R$)"
+              className="nb-input min-w-[7rem] flex-1 px-3 py-2 text-sm tnum"
+            />
+            <button onClick={add} disabled={busy} className="nb-btn nb-btn-primary px-4 py-2 text-xs">
+              Criar
+            </button>
+          </div>
         </div>
       </section>
 
