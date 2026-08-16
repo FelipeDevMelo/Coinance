@@ -255,82 +255,76 @@ export default function RecurringRulesManager({
           Nenhuma fixa cadastrada. Clique em “+ Nova fixa”.
         </p>
       ) : (
-        <div className="nb-scroll -mx-1 px-1">
-        <table className="w-full min-w-[34rem] text-sm">
-          <thead>
-            <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
-              <th className="pb-2.5 text-center font-bold">Pago</th>
-              <th className="pb-2.5 font-bold">Descrição</th>
-              <th className="pb-2.5 font-bold">Categoria</th>
-              <th className="pb-2.5 text-center font-bold">Dia</th>
-              <th className="pb-2.5 text-right font-bold">Valor</th>
-              <th className="pb-2.5 text-right font-bold">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rules.map((r) => {
-              const paid = paidIds.has(r.id);
-              return (
-                <tr
-                  key={r.id}
-                  className={`border-b border-hairline last:border-0 ${
-                    paid ? "opacity-55" : ""
-                  }`}
-                >
-                  <td className="py-2.5 text-center">
+        <ul className="flex flex-col gap-3">
+          {rules.map((r) => {
+            const paid = paidIds.has(r.id);
+            return (
+              <li
+                key={r.id}
+                className={`border-2 border-hairline p-3.5 ${paid ? "opacity-60" : ""}`}
+              >
+                {/* Linha 1: pago + descrição · valor */}
+                <div className="flex items-start justify-between gap-3">
+                  <label className="flex min-w-0 flex-1 items-start gap-2.5">
                     <input
                       type="checkbox"
                       checked={paid}
                       disabled={busy}
                       onChange={(e) => togglePaid(r, e.target.checked)}
-                      className="h-4 w-4 cursor-pointer accent-[var(--good)]"
+                      className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--good)]"
                       title={paid ? "Marcada como paga" : "Marcar como paga"}
                     />
-                  </td>
-                  <td className="py-2.5 font-semibold text-ink">
-                    <span className={paid ? "line-through" : ""}>{r.description}</span>
-                    {goalName(r.goalId) && (
-                      <span className="ml-2 nb-chip bg-surface-2 px-1.5 py-0.5 text-[9px] text-accent">
-                        → {goalName(r.goalId)}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 text-ink-2">{catName(r.categoryId)}</td>
-                  <td className="py-2.5 text-center tnum font-semibold text-ink-2">
-                    {r.dayOfMonth}
-                  </td>
-                  <td
-                    className={`py-2.5 text-right tnum font-bold ${
+                    <span
+                      className={`min-w-0 break-words text-sm font-bold text-ink ${
+                        paid ? "line-through" : ""
+                      }`}
+                    >
+                      {r.description}
+                    </span>
+                  </label>
+                  <span
+                    className={`shrink-0 tnum text-base font-black ${
                       r.type === "income" ? "text-good" : "text-ink"
                     }`}
                   >
                     {r.type === "income" ? "+" : "−"}
                     {BRL.format(r.amount)}
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex justify-end gap-1.5">
-                      <button
-                        onClick={() => openEdit(r)}
-                        disabled={busy}
-                        className="nb-btn nb-btn-ghost px-2 py-1 text-[11px]"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => remove(r)}
-                        disabled={busy}
-                        className="nb-btn nb-btn-ghost px-2 py-1 text-[11px] text-critical"
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        </div>
+                  </span>
+                </div>
+
+                {/* Linha 2: categoria · dia · meta */}
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[1.9rem] text-[11px] font-bold uppercase tracking-wide text-muted">
+                  <span>{catName(r.categoryId)}</span>
+                  <span>·</span>
+                  <span>dia {r.dayOfMonth}</span>
+                  {goalName(r.goalId) && (
+                    <span className="nb-chip bg-surface-2 px-1.5 py-0.5 text-[9px] text-accent">
+                      → {goalName(r.goalId)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Linha 3: ações */}
+                <div className="mt-2.5 flex gap-1.5 pl-[1.9rem]">
+                  <button
+                    onClick={() => openEdit(r)}
+                    disabled={busy}
+                    className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => remove(r)}
+                    disabled={busy}
+                    className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <p className="mt-4 text-xs text-muted">
