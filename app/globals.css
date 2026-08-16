@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────
+   NEOBRUTALISM — tons escuros de azul-acinzentado + preto.
+   Bordas grossas, sombras hard-offset (sem blur), cantos retos,
+   tipografia pesada. Roles via CSS vars; dark é o default.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Base: cinza e preto neutros. Azul entra SÓ no acento. */
+  --plane: #0a0a0b; /* fundo da página — preto neutro */
+  --surface-1: #18181b; /* cards — cinza bem escuro */
+  --surface-2: #27272a; /* elevação / hover */
+  --text-primary: #fafafa; /* branco */
+  --text-secondary: #a1a1aa; /* cinza claro */
+  --text-muted: #71717a; /* cinza médio */
+  --border: #52525b; /* borda base — cinza que pula no preto */
+  --border-strong: #a1a1aa; /* borda que grita (interativos) */
+  /* sombra hard-offset: cinza + claro que o plane, senão some no preto */
+  --shadow: #52525b;
+  --gridline: #27272a;
+  --dot: rgba(255, 255, 255, 0.055); /* grid pontilhado do fundo */
+
+  --accent: #2f4fc4; /* azul royal — ÚNICO destaque colorido da UI */
+  --accent-ink: #fafafa; /* texto branco sobre o acento */
+
+  /* categóricas — identidade por entidade, ordem fixa */
+  --series-1: #2f4fc4; /* blue */
+  --series-2: #ff8a4c; /* orange */
+  --series-3: #33d6a6; /* aqua */
+  --series-4: #ffd24c; /* yellow */
+  --series-5: #ff79b0; /* magenta */
+  --series-6: #7c5cff; /* violet */
+  --series-7: #4fd0ff; /* cyan */
+  --series-8: #ff5c5c; /* red */
+
+  --good: #33d67f; /* receita / positivo */
+  --critical: #ff5c5c; /* estouro / negativo */
+}
+
+/* Variante clara brutalista (papel) — opcional via toggle (.light) */
+.light {
+  --plane: #f2efe6;
+  --surface-1: #fffdf7;
+  --surface-2: #f7f4ea;
+  --text-primary: #0b0e14;
+  --text-secondary: #3a4353;
+  --text-muted: #6b7280;
+  --border: #0b0e14;
+  --border-strong: #0b0e14;
+  --shadow: #0b0e14;
+  --gridline: #d8d2c4;
+  --dot: rgba(11, 14, 20, 0.08);
+
+  --accent: #23409c;
+  --accent-ink: #ffffff;
+
+  --series-1: #23409c;
+  --series-2: #eb6834;
+  --series-3: #12a97a;
+  --series-4: #e0a000;
+  --series-5: #e05a97;
+  --series-6: #5a3ae0;
+  --series-7: #1499c9;
+  --series-8: #d83a3a;
+
+  --good: #0a8a45;
+  --critical: #d83a3a;
+}
+
+html,
+body {
+  background-color: var(--plane);
+  color: var(--text-primary);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grid pontilhado — adorno de fundo característico do neobrutalismo */
+body {
+  background-image: radial-gradient(var(--dot) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+/* tabular-nums só onde números precisam alinhar */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Card brutalista: borda grossa + sombra dura deslocada, cantos retos */
+  .nb-card {
+    background: var(--surface-1);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    box-shadow: 6px 6px 0 0 var(--shadow);
+  }
+
+  /* Botão brutalista: press físico (a sombra “colapsa” no active) */
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 2px solid var(--border-strong);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 0 var(--shadow);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .nb-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 0 var(--shadow);
+  }
+  .nb-btn:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--shadow);
+  }
+  .nb-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .nb-btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--border-strong);
+  }
+  .nb-btn-ghost {
+    background: var(--surface-1);
+    color: var(--text-primary);
+  }
+
+  /* Input brutalista */
+  .nb-input {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    color: var(--text-primary);
+    outline: none;
+  }
+  .nb-input:focus {
+    border-color: var(--accent);
+    box-shadow: 3px 3px 0 0 var(--shadow);
+  }
+
+  /* Chip / etiqueta */
+  .nb-chip {
+    border: 2px solid var(--border);
+    border-radius: 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── ADORNOS ─────────────────────────────────────────────── */
+
+  /* Hover-pop: card ganha vida (sobe + sombra cresce) */
+  .nb-pop {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .nb-pop:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 0 var(--shadow);
+  }
+
+  /* Sticker rotacionado — etiqueta “colada torta” */
+  .nb-sticker {
+    display: inline-block;
+    transform: rotate(-2.5deg);
+    border: 2px solid var(--border-strong);
+    box-shadow: 3px 3px 0 0 var(--shadow);
+  }
+  .nb-sticker-r {
+    transform: rotate(2.5deg);
+  }
+
+  /* Marcador geométrico — quadradinho de acento antes do título */
+  .nb-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .nb-mark::before {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    flex-shrink: 0;
+    background: var(--accent);
+    border: 2px solid var(--border-strong);
+    box-shadow: 2px 2px 0 0 var(--shadow);
+  }
+
+  /* Tag de canto — etiqueta decorativa no topo do card */
+  .nb-corner {
+    position: relative;
+  }
+  .nb-corner::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 1rem;
+    height: 1rem;
+    background: var(--accent);
+    border: 2px solid var(--border-strong);
+  }
+}

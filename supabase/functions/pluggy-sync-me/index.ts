@@ -1,0 +1,53 @@
+// pluggy-sync-me — sync SOB DEMANDA do próprio usuário (botão "sincronizar
+// agora" no app). Autentica pelo JWT do usuário e sincroniza só as contas dele.
+//
+// Deploy: supabase functions deploy pluggy-sync-me
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { pluggyAuth } from "../_shared/pluggy.ts";
+import { syncAccounts } from "../_shared/sync.ts";
+import { corsHeaders } from "../_shared/cors.ts";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return json({ error: "sem autenticação" }, 401);
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { data: userData, error: uErr } = await supabase.auth.getUser(
+      authHeader.replace("Bearer ", "")
+    );
+    if (uErr || !userData.user) return json({ error: "usuário inválido" }, 401);
+    const userId = userData.user.id;
+
+    const apiKey = await pluggyAuth(
+      Deno.env.get("PLUGGY_CLIENT_ID")!,
+      Deno.env.get("PLUGGY_CLIENT_SECRET")!
+    );
+
+    const { data: accounts, error } = await supabase
+      .from("accounts")
+      .select("id,user_id,pluggy_account_id")
+      .eq("user_id", userId)
+      .not("pluggy_account_id", "is", null);
+    if (error) throw error;
+
+    const upserted = await syncAccounts(supabase, apiKey, accounts ?? []);
+    return json({ ok: true, accounts: accounts?.length ?? 0, upserted });
+  } catch (e) {
+    return json({ ok: false, error: String(e) }, 500);
+  }
+});
+
+function json(obj: unknown, status = 200): Response {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
