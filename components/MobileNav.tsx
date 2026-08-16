@@ -57,7 +57,7 @@ export default function MobileNav({
             onClick={() => setSheet(false)}
             className="absolute inset-0 bg-black/60"
           />
-          <div className="relative mx-auto w-full max-w-md border-t-4 border-accent bg-surface-1 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_0_0_var(--shadow)]">
+          <div className="relative mx-auto w-full max-w-md border-t-4 border-accent bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_0_0_var(--shadow)]">
             <div className="mb-3 flex items-center justify-between">
               <span className="nb-mark text-sm font-black uppercase tracking-tight text-ink">
                 Mais
@@ -119,7 +119,7 @@ export default function MobileNav({
       )}
 
       {/* Barra de abas fixa */}
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t-2 border-border-strong bg-surface-1 pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t-2 border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-stretch">
           {TABS.map((t) => {
             const active = pathname === t.href;

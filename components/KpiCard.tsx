@@ -22,7 +22,7 @@ export default function KpiCard({ label, value, hint, tone = "neutral" }: Props)
       : "bg-accent";
 
   return (
-    <div className="nb-card nb-pop relative p-5">
+    <div className="nb-card nb-pop relative min-w-0 p-4">
       {/* adorno: quadrado de canto colorido pelo tom */}
       <span
         className={`absolute -right-[2px] -top-[2px] h-4 w-4 border-2 border-border-strong ${cornerBg}`}
@@ -30,7 +30,9 @@ export default function KpiCard({ label, value, hint, tone = "neutral" }: Props)
       <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted">
         {label}
       </div>
-      <div className={`mt-2 text-3xl font-black tnum tracking-tight ${valueColor}`}>
+      <div
+        className={`mt-2 break-words text-2xl font-black leading-tight tracking-tight tnum ${valueColor}`}
+      >
         {value}
       </div>
       {/* adorno: barra de acento sob o número */}
