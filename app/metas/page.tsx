@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loading, ErrorBox } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import { getGoals, createGoal, updateGoal, deleteGoal } from "@/lib/data";
 import { BRL } from "@/lib/finance";
 import type { Goal } from "@/lib/types";
@@ -76,15 +77,11 @@ export default function Metas() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-6">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Metas
-        </h1>
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
-          Reserva de emergência e outros objetivos
-        </p>
-      </header>
+    <div>
+      <PageHeader
+        title="Metas"
+        subtitle="Reserva de emergência e outros objetivos"
+      />
 
       {err && (
         <p className="mb-4 border-2 border-critical bg-critical/10 px-2 py-1 text-xs font-bold text-critical">

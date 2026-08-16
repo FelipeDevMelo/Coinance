@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loading, ErrorBox } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import ConnectAccountButton from "@/components/ConnectAccountButton";
 import SyncNowButton from "@/components/SyncNowButton";
 import {
@@ -105,19 +106,12 @@ export default function Transacoes() {
   const hasFilter = q || cat || acc || month;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-5">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Transações
-        </h1>
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
-          Extrato sincronizado via Pluggy
-        </p>
-        <div className="mt-3 flex flex-wrap items-start gap-2">
-          <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
-          <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
-        </div>
-      </header>
+    <div>
+      <PageHeader title="Transações" subtitle="Extrato sincronizado via Pluggy" />
+      <div className="mb-5 flex flex-wrap items-start gap-2">
+        <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
+        <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
+      </div>
 
       {/* Filtros */}
       <section className="nb-card mb-4 p-4">

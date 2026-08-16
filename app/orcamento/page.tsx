@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loading, ErrorBox } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import { getCategories, getTransactions, getBudgets, upsertBudget, deleteBudget } from "@/lib/data";
 import { expenseByCategory, currentYM, BRL } from "@/lib/finance";
 import type { Category, Transaction, Budget } from "@/lib/types";
@@ -77,15 +78,8 @@ export default function Orcamento() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-6">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Orçamento
-        </h1>
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
-          Teto por categoria · {monthLabel}
-        </p>
-      </header>
+    <div>
+      <PageHeader title="Orçamento" subtitle={`Teto por categoria · ${monthLabel}`} />
 
       {err && (
         <p className="mb-4 border-2 border-critical bg-critical/10 px-2 py-1 text-xs font-bold text-critical">

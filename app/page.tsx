@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import KpiCard from "@/components/KpiCard";
 import CategoryChart from "@/components/CategoryChart";
 import TrendChart from "@/components/TrendChart";
+import PageHeader from "@/components/PageHeader";
 import { Loading, ErrorBox } from "@/components/States";
 import {
   getCategorySlices,
@@ -105,16 +106,11 @@ export default function Dashboard() {
   const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date());
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-8 flex flex-wrap items-center gap-4">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Dashboard
-        </h1>
-        <span className="nb-sticker bg-surface-2 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-ink">
-          {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
-        </span>
-        <span className="ml-auto select-none text-2xl font-black text-accent">✳</span>
-      </header>
+    <div>
+      <PageHeader
+        title="Dashboard"
+        subtitle={monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
+      />
 
       {alerts.length > 0 && (
         <section className="mb-6 flex flex-col gap-2">

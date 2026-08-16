@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loading, ErrorBox } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import {
   getCategories,
   getCategoryUsage,
@@ -152,15 +153,11 @@ export default function Categorias() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-6">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Categorias
-        </h1>
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.15em] text-muted">
-          Renomeie, mescle e limpe as categorias que vêm do Pluggy
-        </p>
-      </header>
+    <div>
+      <PageHeader
+        title="Categorias"
+        subtitle="Renomeie, mescle e limpe as categorias que vêm do Pluggy"
+      />
 
       {err && (
         <p className="mb-4 border-2 border-critical bg-critical/10 px-2 py-1 text-xs font-bold text-critical">
@@ -306,26 +303,15 @@ export default function Categorias() {
             Nenhuma categoria ainda.
           </p>
         ) : (
-          <div className="nb-scroll -mx-1 px-1">
-          <table className="w-full min-w-[32rem] text-sm">
-            <thead>
-              <tr className="border-b-2 border-border-strong text-left text-[10px] uppercase tracking-[0.12em] text-muted">
-                <th className="pb-2.5 font-bold">Cor</th>
-                <th className="pb-2.5 font-bold">Nome</th>
-                <th className="pb-2.5 text-center font-bold">Transações</th>
-                <th className="pb-2.5 text-right font-bold">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((c) => (
-                <tr key={c.id} className="border-b border-hairline last:border-0">
-                  <td className="py-2.5">
+          <ul className="flex flex-col gap-3">
+            {list.map((c) => (
+              <li key={c.id} className="border-2 border-hairline p-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <span
-                      className="inline-block h-4 w-4 border-2 border-border-strong"
+                      className="h-4 w-4 shrink-0 border-2 border-border-strong"
                       style={{ background: `var(${c.seriesVar})` }}
                     />
-                  </td>
-                  <td className="py-2.5">
                     {editingId === c.id ? (
                       <input
                         autoFocus
@@ -335,63 +321,63 @@ export default function Categorias() {
                           if (e.key === "Enter") saveEdit(c.id);
                           if (e.key === "Escape") setEditingId(null);
                         }}
-                        className="nb-input px-2 py-1 text-sm"
+                        className="nb-input min-w-0 flex-1 px-2 py-1.5 text-sm"
                       />
                     ) : (
-                      <span className="font-semibold text-ink">{c.name}</span>
+                      <span className="min-w-0 break-words font-bold text-ink">
+                        {c.name}
+                      </span>
                     )}
-                  </td>
-                  <td className="py-2.5 text-center tnum text-ink-2">
-                    {usage.get(c.id) ?? 0}
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex justify-end gap-1.5">
-                      {editingId === c.id ? (
-                        <>
-                          <button
-                            onClick={() => saveEdit(c.id)}
-                            disabled={busy}
-                            className="nb-btn nb-btn-primary px-2 py-1 text-[11px]"
-                          >
-                            Salvar
-                          </button>
-                          <button
-                            onClick={() => setEditingId(null)}
-                            disabled={busy}
-                            className="nb-btn nb-btn-ghost px-2 py-1 text-[11px]"
-                          >
-                            Cancelar
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => {
-                              setEditingId(c.id);
-                              setEditName(c.name);
-                              setErr(null);
-                            }}
-                            disabled={busy}
-                            className="nb-btn nb-btn-ghost px-2 py-1 text-[11px]"
-                          >
-                            Renomear
-                          </button>
-                          <button
-                            onClick={() => removeCategory(c)}
-                            disabled={busy}
-                            className="nb-btn nb-btn-ghost px-2 py-1 text-[11px] text-critical"
-                          >
-                            Remover
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
+                  </div>
+                  <span className="nb-chip shrink-0 bg-surface-2 px-1.5 py-0.5 text-[10px] tnum text-ink-2">
+                    {usage.get(c.id) ?? 0} tx
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex gap-1.5">
+                  {editingId === c.id ? (
+                    <>
+                      <button
+                        onClick={() => saveEdit(c.id)}
+                        disabled={busy}
+                        className="nb-btn nb-btn-primary px-3 py-1.5 text-[11px]"
+                      >
+                        Salvar
+                      </button>
+                      <button
+                        onClick={() => setEditingId(null)}
+                        disabled={busy}
+                        className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
+                      >
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => {
+                          setEditingId(c.id);
+                          setEditName(c.name);
+                          setErr(null);
+                        }}
+                        disabled={busy}
+                        className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
+                      >
+                        Renomear
+                      </button>
+                      <button
+                        onClick={() => removeCategory(c)}
+                        disabled={busy}
+                        className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
+                      >
+                        Remover
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

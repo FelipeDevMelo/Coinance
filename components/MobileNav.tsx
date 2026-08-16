@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { applyTheme } from "@/lib/theme";
 
 // Abas principais da barra de baixo (padrão de app nativo: poucas, as mais usadas).
 const TABS = [
@@ -41,7 +42,7 @@ export default function MobileNav({
   const toggleTheme = () => {
     const next = !light;
     setLight(next);
-    document.documentElement.classList.toggle("light", next);
+    applyTheme(next);
     localStorage.setItem("theme", next ? "light" : "dark");
   };
 

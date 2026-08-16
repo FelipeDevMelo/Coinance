@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import AppShell from "@/components/AppShell";
+import { initTheme } from "@/lib/theme";
 
 // Portão de autenticação. Enquanto não houver sessão, mostra o login por
 // e-mail + senha. Autenticado, monta a casca mobile (AppShell) ao redor das
@@ -13,8 +14,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   // Aplica o tema salvo (dark é o default) já no login, não só no app.
   useEffect(() => {
-    const isLight = localStorage.getItem("theme") === "light";
-    document.documentElement.classList.toggle("light", isLight);
+    initTheme();
   }, []);
 
   useEffect(() => {

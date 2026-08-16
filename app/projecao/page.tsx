@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import CashflowChart from "@/components/CashflowChart";
 import { Loading, ErrorBox } from "@/components/States";
+import PageHeader from "@/components/PageHeader";
 import RecurringRulesManager from "@/components/RecurringRulesManager";
 import InstallmentsManager from "@/components/InstallmentsManager";
 import {
@@ -75,16 +76,11 @@ export default function Projecao() {
   const compromissoLiquido = fx.net - parcelasMes;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-8 flex flex-wrap items-center gap-4">
-        <h1 className="inline-block border-2 border-border-strong bg-accent px-3 py-1.5 text-2xl font-black uppercase tracking-tight text-accent-ink shadow-brutal-sm">
-          Projeção
-        </h1>
-        <p className="max-w-xs text-xs font-bold uppercase tracking-[0.15em] text-muted">
-          Próximos meses — despesas e receitas fixas + parcelas a vencer
-        </p>
-        <span className="ml-auto select-none text-2xl font-black text-accent">✳</span>
-      </header>
+    <div>
+      <PageHeader
+        title="Projeção"
+        subtitle="Próximos meses — despesas e receitas fixas + parcelas a vencer"
+      />
 
       <div className="mb-6">
         <CashflowChart data={points} />
