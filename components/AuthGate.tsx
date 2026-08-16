@@ -52,21 +52,41 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function LoginForm() {
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setErr(null);
-    const { error } = await supabase!.auth.signInWithOtp({
+    setNotice(null);
+    const { error } = await supabase!.auth.signInWithPassword({
       email,
-      options: { emailRedirectTo: window.location.origin },
+      password,
     });
     setLoading(false);
+    // onAuthStateChange no AuthGate assume o render quando entra.
+    if (error) {
+      setErr(
+        /invalid login credentials/i.test(error.message)
+          ? "E-mail ou senha incorretos."
+          : error.message
+      );
+    }
+  }
+
+  // Rede de segurança: manda UM e-mail de redefinição só se esquecer a senha.
+  async function forgot() {
+    if (!email) return setErr("Digite o e-mail primeiro.");
+    setErr(null);
+    setNotice(null);
+    const { error } = await supabase!.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
     if (error) setErr(error.message);
-    else setSent(true);
+    else setNotice(`Enviamos um link pra redefinir a senha em ${email}.`);
   }
 
   return (
@@ -76,39 +96,55 @@ function LoginForm() {
           Entrar
         </h1>
         <p className="mb-5 mt-3 text-sm text-ink-2">
-          Enviamos um link de acesso pro seu e-mail — sem senha.
+          Entre com seu e-mail e senha.
         </p>
 
-        {sent ? (
-          <div className="border-2 border-good bg-good/10 p-4 text-sm text-ink-2">
-            Link enviado para{" "}
-            <span className="font-bold text-ink">{email}</span>. Abra o e-mail
-            nesta máquina pra entrar.
-          </div>
-        ) : (
-          <form onSubmit={submit} className="flex flex-col gap-3">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="voce@email.com"
-              className="nb-input px-3 py-2.5 text-sm"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="nb-btn nb-btn-primary px-3 py-2.5 text-sm"
-            >
-              {loading ? "Enviando…" : "Enviar link de acesso"}
-            </button>
-            {err && (
-              <p className="border-2 border-critical bg-critical/10 px-2 py-0.5 text-xs font-bold text-critical">
-                {err}
-              </p>
-            )}
-          </form>
-        )}
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="voce@email.com"
+            className="nb-input px-3 py-2.5 text-sm"
+          />
+          <input
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="senha"
+            className="nb-input px-3 py-2.5 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="nb-btn nb-btn-primary px-3 py-2.5 text-sm"
+          >
+            {loading ? "Entrando…" : "Entrar"}
+          </button>
+
+          {err && (
+            <p className="border-2 border-critical bg-critical/10 px-2 py-0.5 text-xs font-bold text-critical">
+              {err}
+            </p>
+          )}
+          {notice && (
+            <p className="border-2 border-good bg-good/10 px-2 py-0.5 text-xs font-bold text-good">
+              {notice}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={forgot}
+            className="mt-1 self-start text-xs font-semibold uppercase tracking-wide text-muted underline underline-offset-2 hover:text-ink"
+          >
+            Esqueci a senha
+          </button>
+        </form>
       </div>
     </div>
   );
