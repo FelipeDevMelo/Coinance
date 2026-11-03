@@ -37,7 +37,7 @@ export default function CashflowChart({ data }: { data: MonthPoint[] }) {
         </div>
       </div>
 
-      <div className="h-64 w-full">
+      <div className="h-64 w-full lg:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
             <CartesianGrid vertical={false} stroke={colors["--gridline"]} />

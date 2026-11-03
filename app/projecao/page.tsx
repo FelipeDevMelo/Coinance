@@ -91,7 +91,7 @@ export default function Projecao() {
         <h2 className="mb-3 text-xs font-black uppercase tracking-wide text-muted">
           Compromisso de {competenceLabel} (fixas + parcelas)
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="border-2 border-hairline p-3">
             <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Receita fixa</div>
             <div className="mt-1 text-lg font-black tnum text-good">+{BRL.format(fx.income)}</div>
@@ -106,7 +106,7 @@ export default function Projecao() {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="border-2 border-border-strong bg-surface-2 p-3">
             <div className="text-[10px] font-bold uppercase tracking-wide text-muted">
               Total de saídas <span className="normal-case">(fixas + parcelas)</span>
@@ -134,6 +134,7 @@ export default function Projecao() {
         </p>
       </section>
 
+      <div className="grid items-start gap-6 xl:grid-cols-2">
       <RecurringRulesManager
         rules={data.rules}
         categories={data.categories}
@@ -151,6 +152,7 @@ export default function Projecao() {
         competenceLabel={competenceLabel}
         onChanged={load}
       />
+      </div>
     </div>
   );
 }

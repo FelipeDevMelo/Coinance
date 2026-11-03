@@ -142,7 +142,8 @@ export default function Dashboard() {
         />
       </section>
 
-      <div className="mb-6">
+      <div className="grid gap-6 lg:grid-cols-2">
+      <div>
         {d.slices.length > 0 ? (
           <CategoryChart data={d.slices} />
         ) : (
@@ -153,6 +154,7 @@ export default function Dashboard() {
       </div>
 
       <TrendChart data={trend} />
+      </div>
     </div>
   );
 }

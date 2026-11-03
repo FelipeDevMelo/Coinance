@@ -50,15 +50,60 @@ export default function MobileNav({
 
   return (
     <>
-      {/* Bottom sheet "Mais" */}
+      {/* Sidebar (desktop) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r-2 border-border-strong bg-surface p-5 lg:flex">
+        <span className="nb-mark mb-8 text-lg font-black uppercase tracking-tight text-ink">
+          Finanças
+        </span>
+        <nav className="flex flex-col gap-2">
+          {[...TABS, ...MORE.map((m) => ({ ...m, icon: null }))].map((t) => {
+            const active = pathname === t.href;
+            return (
+              <Link
+                key={t.href}
+                href={t.href}
+                className={`relative flex items-center gap-3 border-2 px-3 py-2.5 text-sm font-black uppercase tracking-wide ${
+                  active
+                    ? "border-border-strong bg-surface-2 text-accent shadow-brutal-sm"
+                    : "border-transparent text-ink-2 hover:border-hairline hover:bg-surface-2"
+                }`}
+              >
+                {t.icon ? <t.icon /> : <span className="h-[22px] w-[22px] p-1"><span className={`block h-full w-full border-2 border-border-strong ${active ? "bg-accent" : ""}`} /></span>}
+                {t.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto">
+          <button
+            onClick={toggleTheme}
+            className="nb-btn nb-btn-ghost mb-2 w-full px-3 py-2.5 text-xs"
+          >
+            {light ? "☾ Tema escuro" : "☀ Tema claro"}
+          </button>
+          {email && (
+            <p className="mb-2 truncate px-1 text-[11px] font-semibold text-muted">
+              {email}
+            </p>
+          )}
+          <button
+            onClick={onSignOut}
+            className="nb-btn w-full border-critical bg-critical/10 px-3 py-2.5 text-xs text-critical"
+          >
+            Sair
+          </button>
+        </div>
+      </aside>
+
+      {/* Bottom sheet "Mais" (mobile) */}
       {sheet && (
-        <div className="fixed inset-0 z-40 flex flex-col justify-end">
+        <div className="fixed inset-0 z-40 flex flex-col justify-end lg:hidden">
           <button
             aria-label="Fechar"
             onClick={() => setSheet(false)}
             className="absolute inset-0 bg-black/60"
           />
-          <div className="relative mx-auto w-full max-w-md border-t-4 border-accent bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_0_0_var(--shadow)]">
+          <div className="relative mx-auto w-full max-w-md sm:max-w-xl border-t-4 border-accent bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_0_0_var(--shadow)]">
             <div className="mb-3 flex items-center justify-between">
               <span className="nb-mark text-sm font-black uppercase tracking-tight text-ink">
                 Mais
@@ -120,8 +165,8 @@ export default function MobileNav({
       )}
 
       {/* Barra de abas fixa */}
-      <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t-2 border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-stretch">
+      <nav className="fixed bottom-0 left-0 z-30 w-full border-t-2 lg:hidden border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-xl items-stretch">
           {TABS.map((t) => {
             const active = pathname === t.href;
             return (

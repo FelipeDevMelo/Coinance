@@ -303,7 +303,7 @@ export default function Categorias() {
             Nenhuma categoria ainda.
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="grid gap-3 lg:grid-cols-2">
             {list.map((c) => (
               <li key={c.id} className="border-2 border-hairline p-3.5">
                 <div className="flex items-center justify-between gap-3">

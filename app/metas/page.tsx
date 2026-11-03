@@ -124,7 +124,7 @@ export default function Metas() {
       {goals.length === 0 ? (
         <p className="py-6 text-center text-sm font-semibold text-muted">Nenhuma meta ainda.</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {goals.map((g) => {
             const pct = Math.min((g.current / g.target) * 100, 100);
             const done = g.current >= g.target;

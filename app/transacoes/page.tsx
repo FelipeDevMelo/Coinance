@@ -165,7 +165,7 @@ export default function Transacoes() {
           </p>
         </section>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {rows.map((t) => (
             <li
               key={t.id}

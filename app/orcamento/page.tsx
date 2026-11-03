@@ -93,7 +93,7 @@ export default function Orcamento() {
             Crie categorias primeiro (aba Categorias).
           </p>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-4 lg:grid-cols-2">
             {data.categories.map((c) => {
               const b = budgetByCat.get(c.id);
               const gasto = spent.get(c.id) ?? 0;
