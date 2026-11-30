@@ -1,5 +1,5 @@
 -- ============================================================
--- seed.sql  —  Categorias e fixas iniciais (baseadas no seu CSV).
+-- seed.sql  —  Categorias e fixas iniciais de EXEMPLO (valores fictícios; edite à vontade).
 -- Rode DEPOIS de fazer o 1º login no app (precisa existir um
 -- usuário em auth.users). Pega o usuário mais antigo automaticamente.
 -- Idempotente: pode rodar de novo sem duplicar.
@@ -29,11 +29,11 @@ begin
   insert into recurring_rules (user_id, category_id, description, amount, type, day_of_month)
   select v_user, c.id, x.description, x.amount, x.type::tx_type, x.day
   from (values
-    ('Salário',                3000.00, 'income',  5, 'Reserva'),
+    ('Salário',               3000.00, 'income',  5, 'Reserva'),
     ('Reserva de emergência',  500.00, 'expense', 5, 'Reserva'),
-    ('Internet',                 100.00, 'expense', 10, 'Moradia'),
-    ('Energia',                  150.00, 'expense', 8, 'Moradia'),
-    ('Streaming',                  30.00, 'expense', 15, 'Assinaturas')
+    ('Internet',                100.00, 'expense', 10, 'Moradia'),
+    ('Energia',                 150.00, 'expense', 8, 'Moradia'),
+    ('Streaming',                30.00, 'expense', 15, 'Assinaturas')
   ) as x(description, amount, type, day, cat)
   join categories c on c.user_id = v_user and c.name = x.cat
   where not exists (

@@ -1,4 +1,4 @@
-# Roadmap de melhorias — o que pode melhorar suas finanças
+# Roadmap — o que pode melhorar as finanças
 
 Priorizado por **impacto no bolso ÷ esforço**. Cada item diz *o que é*, *por que
 ajuda de verdade*, o esforço (P=pequeno, M=médio, G=grande) e onde encaixa no
