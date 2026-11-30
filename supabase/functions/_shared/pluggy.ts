@@ -1,6 +1,6 @@
-// Cliente mínimo da API do Pluggy (Open Finance).
+// Minimal client for the Pluggy API (Open Finance).
 // Docs: https://docs.pluggy.ai — base https://api.pluggy.ai
-// O apiKey vale ~2h; cada invocação da função autentica de novo (barato).
+// The apiKey lasts ~2h; each function invocation authenticates again (cheap).
 
 const BASE = "https://api.pluggy.ai";
 
@@ -18,7 +18,7 @@ export async function pluggyAuth(
   return json.apiKey as string;
 }
 
-// Token efêmero que o widget Pluggy Connect usa no frontend.
+// Short-lived token the Pluggy Connect widget uses in the frontend.
 export async function pluggyConnectToken(
   apiKey: string,
   opts: { itemId?: string; clientUserId?: string } = {},
@@ -71,15 +71,15 @@ export async function pluggyAccounts(
 export interface PluggyTx {
   id: string;
   description: string;
-  amount: number; // Pluggy: negativo = saída
+  amount: number; // Pluggy: negative = outflow
   date: string; // ISO
   category?: string;
   type?: "DEBIT" | "CREDIT";
 }
 
-// Puxa TODAS as páginas do período via GET /v2/transactions (cursor).
-// from/to = "YYYY-MM-DD". A resposta traz `next` = caminho relativo com o
-// cursor `after` (ou vazio quando acaba) — a gente só segue ele.
+// Pulls ALL pages of the period via GET /v2/transactions (cursor).
+// from/to = "YYYY-MM-DD". The response carries `next` = a relative path with
+// the `after` cursor (or empty when done) — we just follow it.
 export async function pluggyTransactions(
   apiKey: string,
   accountId: string,
@@ -87,13 +87,13 @@ export async function pluggyTransactions(
   to: string,
 ): Promise<PluggyTx[]> {
   const out: PluggyTx[] = [];
-  // 1ª página; depois seguimos o `next` que o Pluggy devolve.
-  // v2 usa dateFrom/dateTo (não from/to) e cursor `after` (sem pageSize).
+  // First page; then we follow the `next` Pluggy returns.
+  // v2 uses dateFrom/dateTo (not from/to) and an `after` cursor (no pageSize).
   let query =
     `?accountId=${encodeURIComponent(accountId)}` +
     `&dateFrom=${from}&dateTo=${to}`;
 
-  // Guarda de segurança contra loop (500/página → 100 páginas = 50k txs).
+  // Safety guard against loops (500/page → 100 pages = 50k txs).
   for (let guard = 0; query && guard < 100; guard++) {
     const res = await fetch(`${BASE}/v2/transactions${query}`, {
       headers: { "X-API-KEY": apiKey },

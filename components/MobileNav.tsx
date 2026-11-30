@@ -5,18 +5,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { applyTheme } from "@/lib/theme";
 
-// Abas principais da barra de baixo (padrão de app nativo: poucas, as mais usadas).
+// Main tabs of the bottom bar (native-app pattern: few, the most used).
 const TABS = [
-  { href: "/", label: "Início", icon: IconHome },
-  { href: "/transacoes", label: "Extrato", icon: IconList },
-  { href: "/projecao", label: "Projeção", icon: IconTrend },
+  { href: "/", label: "Home", icon: IconHome },
+  { href: "/transactions", label: "Transactions", icon: IconList },
+  { href: "/forecast", label: "Forecast", icon: IconTrend },
 ];
 
-// Itens secundários ficam no menu "Mais" (bottom sheet).
+// Secondary items live in the "More" menu (bottom sheet).
 const MORE = [
-  { href: "/orcamento", label: "Orçamento" },
-  { href: "/metas", label: "Metas" },
-  { href: "/categorias", label: "Categorias" },
+  { href: "/budget", label: "Budget" },
+  { href: "/goals", label: "Goals" },
+  { href: "/categories", label: "Categories" },
 ];
 
 export default function MobileNav({
@@ -34,7 +34,7 @@ export default function MobileNav({
     setLight(document.documentElement.classList.contains("light"));
   }, []);
 
-  // Fecha o sheet ao trocar de rota.
+  // Close the sheet when the route changes.
   useEffect(() => {
     setSheet(false);
   }, [pathname]);
@@ -53,7 +53,7 @@ export default function MobileNav({
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r-2 border-border-strong bg-surface p-5 lg:flex">
         <span className="nb-mark mb-8 text-lg font-black uppercase tracking-tight text-ink">
-          Finanças
+          Coinance
         </span>
         <nav className="flex flex-col gap-2">
           {[...TABS, ...MORE.map((m) => ({ ...m, icon: null }))].map((t) => {
@@ -79,7 +79,7 @@ export default function MobileNav({
             onClick={toggleTheme}
             className="nb-btn nb-btn-ghost mb-2 w-full px-3 py-2.5 text-xs"
           >
-            {light ? "☾ Tema escuro" : "☀ Tema claro"}
+            {light ? "☾ Dark theme" : "☀ Light theme"}
           </button>
           {email && (
             <p className="mb-2 truncate px-1 text-[11px] font-semibold text-muted">
@@ -90,29 +90,29 @@ export default function MobileNav({
             onClick={onSignOut}
             className="nb-btn w-full border-critical bg-critical/10 px-3 py-2.5 text-xs text-critical"
           >
-            Sair
+            Sign out
           </button>
         </div>
       </aside>
 
-      {/* Bottom sheet "Mais" (mobile) */}
+      {/* "More" bottom sheet (mobile) */}
       {sheet && (
         <div className="fixed inset-0 z-40 flex flex-col justify-end lg:hidden">
           <button
-            aria-label="Fechar"
+            aria-label="Close"
             onClick={() => setSheet(false)}
             className="absolute inset-0 bg-black/60"
           />
           <div className="relative mx-auto w-full max-w-md sm:max-w-xl border-t-4 border-accent bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 shadow-[0_-6px_0_0_var(--shadow)]">
             <div className="mb-3 flex items-center justify-between">
               <span className="nb-mark text-sm font-black uppercase tracking-tight text-ink">
-                Mais
+                More
               </span>
               <button
                 onClick={() => setSheet(false)}
                 className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px]"
               >
-                Fechar
+                Close
               </button>
             </div>
 
@@ -146,7 +146,7 @@ export default function MobileNav({
               onClick={toggleTheme}
               className="nb-btn nb-btn-ghost mb-2 w-full px-3 py-3 text-xs"
             >
-              {light ? "☾ Tema escuro" : "☀ Tema claro"}
+              {light ? "☾ Dark theme" : "☀ Light theme"}
             </button>
 
             {email && (
@@ -158,13 +158,13 @@ export default function MobileNav({
               onClick={onSignOut}
               className="nb-btn w-full border-critical bg-critical/10 px-3 py-3 text-xs text-critical"
             >
-              Sair
+              Sign out
             </button>
           </div>
         </div>
       )}
 
-      {/* Barra de abas fixa */}
+      {/* Fixed tab bar */}
       <nav className="fixed bottom-0 left-0 z-30 w-full border-t-2 lg:hidden border-border-strong bg-surface pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-xl items-stretch">
           {TABS.map((t) => {
@@ -196,7 +196,7 @@ export default function MobileNav({
               <span className="absolute inset-x-3 top-0 h-1 bg-accent" />
             )}
             <IconMore />
-            Mais
+            More
           </button>
         </div>
       </nav>
@@ -204,7 +204,7 @@ export default function MobileNav({
   );
 }
 
-// ── Ícones (SVG inline, herdam currentColor) ──────────────────────────
+// ── Icons (inline SVG, inherit currentColor) ──────────────────────────
 function IconHome() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

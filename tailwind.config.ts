@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
-// Neobrutalism — cores semânticas via CSS vars em globals.css.
-// Aqui expomos os tokens e as sombras hard-offset pro Tailwind.
+// Neobrutalism — semantic colors via CSS vars in globals.css.
+// Here we expose the tokens and the hard-offset shadows to Tailwind.
 const config: Config = {
   darkMode: "class",
   content: [

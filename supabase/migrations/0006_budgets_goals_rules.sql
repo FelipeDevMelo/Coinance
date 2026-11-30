@@ -1,16 +1,16 @@
 -- ============================================================
 -- 0006_budgets_goals_rules.sql
--- Orçamento por categoria, metas (reserva) e regras de categorização.
+-- Per-category budgets, goals (savings) and categorization rules.
 -- ============================================================
 
--- ---------- budgets: teto mensal por categoria ----------
+-- ---------- budgets: monthly cap per category ----------
 create table if not exists budgets (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null default auth.uid() references auth.users(id) on delete cascade,
   category_id  uuid not null references categories(id) on delete cascade,
   monthly_limit numeric(12,2) not null check (monthly_limit >= 0),
   created_at   timestamptz not null default now(),
-  unique (user_id, category_id)   -- um orçamento por categoria
+  unique (user_id, category_id)   -- one budget per category
 );
 create index if not exists idx_budgets_user on budgets (user_id);
 
@@ -20,7 +20,7 @@ create policy own_rows on budgets
   for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- ---------- goals: metas (ex.: reserva de emergência) ----------
+-- ---------- goals: savings goals (e.g. emergency fund) ----------
 create table if not exists goals (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -37,11 +37,11 @@ create policy own_rows on goals
   for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- ---------- category_rules: "descrição contém X → categoria Y" ----------
+-- ---------- category_rules: "description contains X → category Y" ----------
 create table if not exists category_rules (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  match_text   text not null,   -- substring (case-insensitive) na descrição
+  match_text   text not null,   -- case-insensitive substring of the description
   category_id  uuid not null references categories(id) on delete cascade,
   created_at   timestamptz not null default now()
 );

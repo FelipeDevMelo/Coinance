@@ -1,13 +1,13 @@
 ---
 name: Bug
-about: Algo não funciona como esperado
+about: Something doesn't work as expected
 labels: bug
 ---
 
-**O que aconteceu / o que você esperava**
+**What happened / what you expected**
 
-**Passos para reproduzir**
+**Steps to reproduce**
 
-**Ambiente** (navegador, Node, local ou Vercel)
+**Environment** (browser, Node, local or Vercel)
 
-> Não cole chaves, tokens nem dados bancários reais.
+> Don't paste keys, tokens or real banking data.

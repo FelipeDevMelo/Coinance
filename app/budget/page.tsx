@@ -7,13 +7,12 @@ import { getCategories, getTransactions, getBudgets, upsertBudget, deleteBudget 
 import { expenseByCategory, currentYM, BRL } from "@/lib/finance";
 import type { Category, Transaction, Budget } from "@/lib/types";
 
+// Accepts "1,234.50" (comma = thousands separator).
 function parseAmount(s: string): number {
-  let v = s.trim();
-  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-  return parseFloat(v);
+  return parseFloat(s.trim().replace(/,/g, ""));
 }
 
-export default function Orcamento() {
+export default function BudgetPage() {
   const [data, setData] = useState<{
     categories: Category[];
     transactions: Transaction[];
@@ -46,12 +45,12 @@ export default function Orcamento() {
 
   const spent = expenseByCategory(data.transactions, currentYM());
   const budgetByCat = new Map(data.budgets.map((b) => [b.categoryId, b]));
-  const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date());
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
 
   async function save(categoryId: string) {
     const raw = drafts[categoryId];
     const val = parseAmount(raw ?? "");
-    if (!(val >= 0)) return setErr("Valor inválido.");
+    if (!(val >= 0)) return setErr("Invalid amount.");
     setBusy(true);
     setErr(null);
     try {
@@ -79,7 +78,7 @@ export default function Orcamento() {
 
   return (
     <div>
-      <PageHeader title="Orçamento" subtitle={`Teto por categoria · ${monthLabel}`} />
+      <PageHeader title="Budget" subtitle={`Monthly cap per category · ${monthLabel}`} />
 
       {err && (
         <p className="mb-4 border-2 border-critical bg-critical/10 px-2 py-1 text-xs font-bold text-critical">
@@ -90,16 +89,16 @@ export default function Orcamento() {
       <section className="nb-card p-5">
         {data.categories.length === 0 ? (
           <p className="py-6 text-center text-sm font-semibold text-muted">
-            Crie categorias primeiro (aba Categorias).
+            Create categories first (Categories tab).
           </p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
             {data.categories.map((c) => {
               const b = budgetByCat.get(c.id);
-              const gasto = spent.get(c.id) ?? 0;
+              const spentAmt = spent.get(c.id) ?? 0;
               const limit = b?.monthlyLimit ?? 0;
-              const pct = limit > 0 ? Math.min((gasto / limit) * 100, 100) : 0;
-              const over = limit > 0 && gasto > limit;
+              const pct = limit > 0 ? Math.min((spentAmt / limit) * 100, 100) : 0;
+              const over = limit > 0 && spentAmt > limit;
               return (
                 <div key={c.id} className="border-2 border-hairline p-3">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -113,10 +112,10 @@ export default function Orcamento() {
                     <div className="flex items-center gap-2 text-xs">
                       {b ? (
                         <span className={`tnum font-bold ${over ? "text-critical" : "text-ink-2"}`}>
-                          {BRL.format(gasto)} / {BRL.format(limit)}
+                          {BRL.format(spentAmt)} / {BRL.format(limit)}
                         </span>
                       ) : (
-                        <span className="tnum text-muted">gasto: {BRL.format(gasto)}</span>
+                        <span className="tnum text-muted">spent: {BRL.format(spentAmt)}</span>
                       )}
                     </div>
                   </div>
@@ -138,7 +137,7 @@ export default function Orcamento() {
                       value={drafts[c.id] ?? ""}
                       onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
                       inputMode="decimal"
-                      placeholder={b ? `alterar (${BRL.format(limit)})` : "definir teto"}
+                      placeholder={b ? `change (${BRL.format(limit)})` : "set cap"}
                       className="nb-input w-40 px-3 py-1.5 text-sm tnum"
                     />
                     <button
@@ -146,7 +145,7 @@ export default function Orcamento() {
                       disabled={busy}
                       className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
                     >
-                      Salvar
+                      Save
                     </button>
                     {b && (
                       <button
@@ -154,12 +153,12 @@ export default function Orcamento() {
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-xs text-critical"
                       >
-                        Remover teto
+                        Remove cap
                       </button>
                     )}
                     {over && (
                       <span className="nb-chip bg-critical/10 px-2 py-0.5 text-[10px] text-critical">
-                        estourou
+                        over budget
                       </span>
                     )}
                   </div>

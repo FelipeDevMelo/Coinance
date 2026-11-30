@@ -10,10 +10,9 @@ import {
 import { installmentStatus, BRL } from "@/lib/finance";
 import type { Installment, Category } from "@/lib/types";
 
+// Accepts "1,234.50" (comma = thousands separator).
 function parseAmount(s: string): number {
-  let v = s.trim();
-  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-  return parseFloat(v);
+  return parseFloat(s.trim().replace(/,/g, ""));
 }
 
 function currentYM(): string {
@@ -21,11 +20,11 @@ function currentYM(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-// "2026-07" → "jul/2026"
+// "2026-07" → "Jul 2026"
 function ymLabel(ym: string): string {
   const [y, m] = ym.slice(0, 7).split("-").map(Number);
-  const nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-  return `${nomes[m - 1]}/${y}`;
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${names[m - 1]} ${y}`;
 }
 
 type FormState = {
@@ -64,8 +63,8 @@ export default function InstallmentsManager({
   const catName = (id: string | null) =>
     categories.find((c) => c.id === id)?.name ?? "—";
 
-  // Restante total: passadas contam como pagas; a do mês só se não marcada.
-  const restanteTotal = installments.reduce(
+  // Total remaining: past payments count as paid; this month's only if not marked.
+  const remainingTotal = installments.reduce(
     (a, i) => a + installmentStatus(i, competenceYM, paidIds.has(i.id)).remainingAmount,
     0
   );
@@ -94,10 +93,10 @@ export default function InstallmentsManager({
     e.preventDefault();
     const amount = parseAmount(form.amount);
     const n = parseInt(form.installments, 10);
-    if (!form.description.trim()) return setErr("Descrição é obrigatória.");
-    if (!(amount > 0)) return setErr("Valor da parcela tem que ser maior que zero.");
-    if (!(n >= 1 && n <= 360)) return setErr("Nº de parcelas tem que ser entre 1 e 360.");
-    if (!/^\d{4}-\d{2}$/.test(form.startMonth)) return setErr("Escolha o mês da 1ª parcela.");
+    if (!form.description.trim()) return setErr("Description is required.");
+    if (!(amount > 0)) return setErr("Payment amount must be greater than zero.");
+    if (!(n >= 1 && n <= 360)) return setErr("Number of payments must be between 1 and 360.");
+    if (!/^\d{4}-\d{2}$/.test(form.startMonth)) return setErr("Choose the month of the first payment.");
 
     setBusy(true);
     setErr(null);
@@ -121,7 +120,7 @@ export default function InstallmentsManager({
   }
 
   async function remove(i: Installment) {
-    if (!window.confirm(`Remover o parcelamento "${i.description}"?`)) return;
+    if (!window.confirm(`Delete the installment plan "${i.description}"?`)) return;
     setBusy(true);
     try {
       await deleteInstallment(i.id);
@@ -149,18 +148,18 @@ export default function InstallmentsManager({
     <section className="nb-card mt-6 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-black uppercase tracking-tight text-ink">
-          Parcelamentos
+          Installments
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            restante: <span className="tnum text-ink">{BRL.format(restanteTotal)}</span>
+            remaining: <span className="tnum text-ink">{BRL.format(remainingTotal)}</span>
           </span>
           <button
             onClick={openAdd}
             disabled={busy}
             className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
           >
-            + Nova compra parcelada
+            + New installment plan
           </button>
         </div>
       </div>
@@ -180,21 +179,21 @@ export default function InstallmentsManager({
             autoFocus
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Descrição (ex.: Notebook)"
+            placeholder="Description (e.g. Laptop)"
             className="nb-input col-span-2 px-3 py-2 text-sm"
           />
           <input
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             inputMode="decimal"
-            placeholder="Valor da parcela"
+            placeholder="Payment amount"
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
             value={form.installments}
             onChange={(e) => setForm({ ...form, installments: e.target.value })}
             inputMode="numeric"
-            placeholder="Nº parcelas"
+            placeholder="No. of payments"
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
@@ -202,14 +201,14 @@ export default function InstallmentsManager({
             value={form.startMonth}
             onChange={(e) => setForm({ ...form, startMonth: e.target.value })}
             className="nb-input px-2 py-2 text-sm tnum"
-            title="Mês da 1ª parcela"
+            title="Month of the first payment"
           />
           <select
             value={form.categoryId}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">— categoria —</option>
+            <option value="">— category —</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -222,7 +221,7 @@ export default function InstallmentsManager({
               disabled={busy}
               className="nb-btn nb-btn-primary px-4 py-2 text-xs"
             >
-              {busy ? "Salvando…" : editingId ? "Salvar" : "Adicionar"}
+              {busy ? "Saving…" : editingId ? "Save" : "Add"}
             </button>
             <button
               type="button"
@@ -230,7 +229,7 @@ export default function InstallmentsManager({
               disabled={busy}
               className="nb-btn nb-btn-ghost px-4 py-2 text-xs"
             >
-              Cancelar
+              Cancel
             </button>
             {parseAmount(form.amount) > 0 && parseInt(form.installments, 10) > 0 && (
               <span className="text-[11px] font-bold uppercase tracking-wide text-muted">
@@ -243,7 +242,7 @@ export default function InstallmentsManager({
 
       {installments.length === 0 ? (
         <p className="py-6 text-center text-sm font-semibold text-muted">
-          Nenhuma compra parcelada. Clique em “+ Nova compra parcelada”.
+          No installment plans yet. Click “+ New installment plan”.
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -257,7 +256,7 @@ export default function InstallmentsManager({
                   st.finished ? "opacity-45" : paid ? "opacity-70" : ""
                 }`}
               >
-                {/* Linha 1: pago + descrição · parcela */}
+                {/* Row 1: paid + description · payment */}
                 <div className="flex items-start justify-between gap-3">
                   <label className="flex min-w-0 flex-1 items-start gap-2.5">
                     <input
@@ -269,9 +268,9 @@ export default function InstallmentsManager({
                       title={
                         st.activeThisMonth
                           ? paid
-                            ? "Parcela do mês paga"
-                            : "Marcar parcela do mês como paga"
-                          : "Sem parcela neste mês"
+                            ? "This month's payment is paid"
+                            : "Mark this month's payment as paid"
+                          : "No payment this month"
                       }
                     />
                     <span
@@ -287,36 +286,36 @@ export default function InstallmentsManager({
                   </span>
                 </div>
 
-                {/* Linha 2: categoria · progresso · restante */}
+                {/* Row 2: category · progress · remaining */}
                 <div className="mt-2 flex flex-wrap items-center gap-2 pl-[1.9rem] text-[11px] font-bold uppercase tracking-wide text-muted">
                   <span>{catName(i.categoryId)}</span>
                   <span className="nb-chip bg-surface-2 px-1.5 py-0.5 text-[10px] text-ink-2">
                     {st.finished
-                      ? "quitado"
+                      ? "paid off"
                       : st.notStarted
-                      ? `início ${ymLabel(i.startMonth)}`
+                      ? `starts ${ymLabel(i.startMonth)}`
                       : `${st.current}/${i.installments}`}
                   </span>
                   {!st.finished && (
-                    <span>resta {BRL.format(st.remainingAmount)}</span>
+                    <span>{BRL.format(st.remainingAmount)} left</span>
                   )}
                 </div>
 
-                {/* Linha 3: ações */}
+                {/* Row 3: actions */}
                 <div className="mt-2.5 flex gap-1.5 pl-[1.9rem]">
                   <button
                     onClick={() => openEdit(i)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                   >
-                    Editar
+                    Edit
                   </button>
                   <button
                     onClick={() => remove(i)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                   >
-                    Remover
+                    Delete
                   </button>
                 </div>
               </li>
@@ -326,9 +325,10 @@ export default function InstallmentsManager({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        Restante = parcelas ainda por vir. As de meses passados contam como já
-        cobradas no cartão; marque a parcela de {competenceLabel} como paga pra
-        tirá-la do restante. As que faltam já entram na projeção acima.
+        Remaining = payments still to come. Those from past months count as
+        already charged to the card; mark {competenceLabel}'s payment as paid to
+        remove it from the remaining total. Upcoming payments already enter the
+        forecast above.
       </p>
     </section>
   );

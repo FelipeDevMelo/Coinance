@@ -24,7 +24,7 @@ import type {
   Goal,
 } from "@/lib/types";
 
-export default function Projecao() {
+export default function Forecast() {
   const [data, setData] = useState<{
     points: MonthPoint[];
     rules: RecurringRule[];
@@ -63,74 +63,74 @@ export default function Projecao() {
 
   const now = new Date();
   const competenceYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const competenceLabel = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(now);
+  const competenceLabel = new Intl.DateTimeFormat("en-US", { month: "long" }).format(now);
 
-  // Projeção = fixas (da view) + parcelas que ainda faltam.
+  // Forecast = recurring rules (from the view) + installments still to come.
   const points = mergeInstallments(data.points, data.installments);
 
-  // Compromisso do mês = fixas + parcela do mês (o "saldo fixo" sozinho é só das fixas).
+  // Monthly commitment = recurring rules + this month's installments (the "fixed net" alone only covers recurring rules).
   const fx = fixedMonthlyLoad(data.rules);
-  const parcelasMes = data.installments
+  const installmentsMonth = data.installments
     .filter((i) => installmentStatus(i, competenceYM).activeThisMonth)
     .reduce((a, i) => a + i.amount, 0);
-  const compromissoLiquido = fx.net - parcelasMes;
+  const netCommitment = fx.net - installmentsMonth;
 
   return (
     <div>
       <PageHeader
-        title="Projeção"
-        subtitle="Próximos meses — despesas e receitas fixas + parcelas a vencer"
+        title="Forecast"
+        subtitle="Upcoming months — recurring income and expenses + installments due"
       />
 
       <div className="mb-6">
         <CashflowChart data={points} />
       </div>
 
-      {/* Compromisso do mês: fixas + parcela do mês juntas */}
+      {/* Monthly commitment: recurring rules + this month's installments together */}
       <section className="nb-card mb-6 p-5">
         <h2 className="mb-3 text-xs font-black uppercase tracking-wide text-muted">
-          Compromisso de {competenceLabel} (fixas + parcelas)
+          {competenceLabel} commitments (recurring + installments)
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Receita fixa</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Recurring income</div>
             <div className="mt-1 text-lg font-black tnum text-good">+{BRL.format(fx.income)}</div>
           </div>
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Despesas fixas</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Recurring expenses</div>
             <div className="mt-1 text-lg font-black tnum text-ink">−{BRL.format(fx.expense)}</div>
           </div>
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Parcelas do mês</div>
-            <div className="mt-1 text-lg font-black tnum text-ink">−{BRL.format(parcelasMes)}</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">This month's installments</div>
+            <div className="mt-1 text-lg font-black tnum text-ink">−{BRL.format(installmentsMonth)}</div>
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="border-2 border-border-strong bg-surface-2 p-3">
             <div className="text-[10px] font-bold uppercase tracking-wide text-muted">
-              Total de saídas <span className="normal-case">(fixas + parcelas)</span>
+              Total outflow <span className="normal-case">(recurring + installments)</span>
             </div>
             <div className="mt-1 text-xl font-black tnum text-critical">
-              −{BRL.format(fx.expense + parcelasMes)}
+              −{BRL.format(fx.expense + installmentsMonth)}
             </div>
           </div>
           <div className="border-2 border-border-strong bg-surface-2 p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Sobra líquida</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Net left over</div>
             <div
               className={`mt-1 text-xl font-black tnum ${
-                compromissoLiquido >= 0 ? "text-good" : "text-critical"
+                netCommitment >= 0 ? "text-good" : "text-critical"
               }`}
             >
-              {BRL.format(compromissoLiquido)}
+              {BRL.format(netCommitment)}
             </div>
           </div>
         </div>
 
         <p className="mt-3 text-[11px] text-muted">
-          Total de saídas = despesas fixas + parcelas ativas em {competenceLabel}.
-          Sobra líquida = receita fixa − total de saídas. O “saldo fixo” do card
-          abaixo é só das fixas (sem parcelas).
+          Total outflow = recurring expenses + installments active in {competenceLabel}.
+          Net left over = recurring income − total outflow. The “fixed net” on the
+          card below only covers recurring rules (no installments).
         </p>
       </section>
 

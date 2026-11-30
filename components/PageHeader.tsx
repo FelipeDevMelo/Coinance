@@ -1,6 +1,6 @@
-// Header padrão de todas as telas: bloco de acento com o título + subtítulo,
-// e um slot opcional (children) pra ações à direita. Uniformiza espaçamento
-// e estilo entre as páginas.
+// Standard header for every screen: an accent block with the title + subtitle,
+// and an optional slot (children) for actions on the right. Keeps spacing
+// and style consistent across pages.
 export default function PageHeader({
   title,
   subtitle,

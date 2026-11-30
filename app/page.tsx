@@ -73,16 +73,16 @@ export default function Dashboard() {
   const monthTx = d.transactions.filter((t) => t.date.startsWith(ym));
   const { income, expense, balance } = monthlyTotals(monthTx);
 
-  // Sobra do mês = saldo do mês − obrigações que ainda faltam pagar.
-  const fixasUnpaid = d.rules
+  // Left over = month balance − obligations still to be paid.
+  const recurringUnpaid = d.rules
     .filter((r) => r.type === "expense" && !d.paidRuleIds.has(r.id))
     .reduce((a, r) => a + r.amount, 0);
   const instUnpaid = d.installments
     .filter((i) => installmentStatus(i, ym).activeThisMonth && !d.paidInstallmentIds.has(i.id))
     .reduce((a, i) => a + i.amount, 0);
-  const sobra = balance - fixasUnpaid - instUnpaid;
+  const leftover = balance - recurringUnpaid - instUnpaid;
 
-  // Alertas
+  // Alerts
   const catName = (id: string) => d.categories.find((c) => c.id === id)?.name ?? "—";
   const spent = expenseByCategory(d.transactions, ym);
   const today = new Date().getDate();
@@ -90,20 +90,20 @@ export default function Dashboard() {
   for (const b of d.budgets) {
     const g = spent.get(b.categoryId) ?? 0;
     if (b.monthlyLimit > 0 && g > b.monthlyLimit) {
-      alerts.push({ tone: "critical", text: `${catName(b.categoryId)}: gastou ${BRL.format(g)} de ${BRL.format(b.monthlyLimit)} (estourou)` });
+      alerts.push({ tone: "critical", text: `${catName(b.categoryId)}: spent ${BRL.format(g)} of ${BRL.format(b.monthlyLimit)} (over budget)` });
     }
   }
   for (const r of d.rules) {
     if (r.type === "expense" && !d.paidRuleIds.has(r.id) && r.dayOfMonth >= today && r.dayOfMonth <= today + 5) {
-      alerts.push({ tone: "warn", text: `${r.description} vence dia ${r.dayOfMonth} — ${BRL.format(r.amount)}` });
+      alerts.push({ tone: "warn", text: `${r.description} due on day ${r.dayOfMonth} — ${BRL.format(r.amount)}` });
     }
   }
-  if (sobra < 0) {
-    alerts.push({ tone: "warn", text: `Suas obrigações do mês passam ${BRL.format(-sobra)} do saldo atual` });
+  if (leftover < 0) {
+    alerts.push({ tone: "warn", text: `Your obligations this month exceed your current balance by ${BRL.format(-leftover)}` });
   }
 
   const trend = monthlyTrend(d.transactions, 6);
-  const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date());
+  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
 
   return (
     <div>
@@ -131,14 +131,14 @@ export default function Dashboard() {
       )}
 
       <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard label="Receitas" value={BRL.format(income)} tone="good" />
-        <KpiCard label="Despesas" value={BRL.format(expense)} tone="critical" />
-        <KpiCard label="Saldo" value={BRL.format(balance)} tone={balance >= 0 ? "good" : "critical"} />
+        <KpiCard label="Income" value={BRL.format(income)} tone="good" />
+        <KpiCard label="Expenses" value={BRL.format(expense)} tone="critical" />
+        <KpiCard label="Balance" value={BRL.format(balance)} tone={balance >= 0 ? "good" : "critical"} />
         <KpiCard
-          label="Sobra do mês"
-          value={BRL.format(sobra)}
-          tone={sobra >= 0 ? "good" : "critical"}
-          hint="após fixas e parcelas"
+          label="Left this month"
+          value={BRL.format(leftover)}
+          tone={leftover >= 0 ? "good" : "critical"}
+          hint="after recurring bills and installments"
         />
       </section>
 
@@ -148,7 +148,7 @@ export default function Dashboard() {
           <CategoryChart data={d.slices} />
         ) : (
           <div className="nb-card p-8 text-center text-sm font-semibold text-muted">
-            Sem despesas neste mês ainda. Conecte uma conta ou aguarde o próximo sync.
+            No expenses this month yet. Connect an account or wait for the next sync.
           </div>
         )}
       </div>

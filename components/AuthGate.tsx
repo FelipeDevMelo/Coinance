@@ -6,13 +6,13 @@ import { supabase } from "@/lib/supabase";
 import AppShell from "@/components/AppShell";
 import { initTheme } from "@/lib/theme";
 
-// Portão de autenticação. Enquanto não houver sessão, mostra o login por
-// e-mail + senha. Autenticado, monta a casca mobile (AppShell) ao redor das
-// telas — então as queries já saem com o JWT do usuário e o RLS deixa passar.
+// Authentication gate. Until there is a session it shows the email + password
+// login. Once authenticated it mounts the app shell (AppShell) around the
+// screens — so queries go out with the user's JWT and RLS lets them through.
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
-  // Aplica o tema salvo (dark é o default) já no login, não só no app.
+  // Apply the saved theme (dark is the default) already on the login screen.
   useEffect(() => {
     initTheme();
   }, []);
@@ -30,7 +30,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!supabase) return <ConfigWarning />;
-  if (session === undefined) return <Centered>Carregando…</Centered>;
+  if (session === undefined) return <Centered>Loading…</Centered>;
   if (!session) return <LoginForm />;
 
   return (
@@ -68,36 +68,36 @@ function LoginForm() {
       password,
     });
     setLoading(false);
-    // onAuthStateChange no AuthGate assume o render quando entra.
+    // onAuthStateChange in AuthGate takes over rendering once signed in.
     if (error) {
       setErr(
         /invalid login credentials/i.test(error.message)
-          ? "E-mail ou senha incorretos."
+          ? "Incorrect email or password."
           : error.message
       );
     }
   }
 
-  // Rede de segurança: manda UM e-mail de redefinição só se esquecer a senha.
+  // Safety net: sends ONE reset email, only if the password was forgotten.
   async function forgot() {
-    if (!email) return setErr("Digite o e-mail primeiro.");
+    if (!email) return setErr("Enter your email first.");
     setErr(null);
     setNotice(null);
     const { error } = await supabase!.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
     });
     if (error) setErr(error.message);
-    else setNotice(`Enviamos um link pra redefinir a senha em ${email}.`);
+    else setNotice(`We sent a password reset link to ${email}.`);
   }
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="nb-card w-full max-w-sm p-6 shadow-brutal-lg">
         <h1 className="inline-block border-2 border-border-strong bg-accent px-2.5 py-1 text-lg font-black uppercase tracking-tight text-accent-ink">
-          Entrar
+          Sign in
         </h1>
         <p className="mb-5 mt-3 text-sm text-ink-2">
-          Entre com seu e-mail e senha.
+          Sign in with your email and password.
         </p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
@@ -107,7 +107,7 @@ function LoginForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="voce@email.com"
+            placeholder="you@email.com"
             className="nb-input px-3 py-2.5 text-sm"
           />
           <input
@@ -116,7 +116,7 @@ function LoginForm() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="senha"
+            placeholder="password"
             className="nb-input px-3 py-2.5 text-sm"
           />
           <button
@@ -124,7 +124,7 @@ function LoginForm() {
             disabled={loading}
             className="nb-btn nb-btn-primary px-3 py-2.5 text-sm"
           >
-            {loading ? "Entrando…" : "Entrar"}
+            {loading ? "Signing in…" : "Sign in"}
           </button>
 
           {err && (
@@ -143,7 +143,7 @@ function LoginForm() {
             onClick={forgot}
             className="mt-1 self-start text-xs font-semibold uppercase tracking-wide text-muted underline underline-offset-2 hover:text-ink"
           >
-            Esqueci a senha
+            Forgot password
           </button>
         </form>
       </div>
@@ -156,22 +156,22 @@ function ConfigWarning() {
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="nb-card w-full max-w-md p-6 shadow-brutal-lg">
         <h1 className="inline-block border-2 border-critical bg-critical/10 px-2.5 py-1 text-lg font-black uppercase tracking-tight text-critical">
-          Falta configurar o Supabase
+          Supabase is not configured
         </h1>
         <p className="mt-3 text-sm text-ink-2">
-          Crie um arquivo{" "}
+          Create a{" "}
           <code className="border-2 border-hairline bg-surface-2 px-1 py-0.5 text-xs font-bold">
             .env.local
           </code>{" "}
-          na raiz do projeto com:
+          file in the project root with:
         </p>
         <pre className="mt-3 overflow-x-auto border-2 border-hairline bg-surface-2 p-3 text-xs font-semibold text-ink-2">
 {`NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...`}
         </pre>
         <p className="mt-3 text-xs text-muted">
-          Pegue os dois em Project Settings → API no painel do Supabase e
-          reinicie o <code>npm run dev</code>.
+          Get both values in Project Settings → API in the Supabase dashboard,
+          then restart <code>npm run dev</code>.
         </p>
       </div>
     </div>

@@ -1,8 +1,8 @@
-// pluggy-connect — bootstrap da conexão bancária (chamada pelo frontend).
-//   GET   → devolve um connect token pro widget Pluggy Connect abrir.
-//   POST { itemId } → registra as contas do item conectado em `accounts`.
-// Autentica pelo JWT do usuário (Authorization: Bearer <supabase access token>)
-// e grava com service role, fixando user_id = usuário logado.
+// pluggy-connect — bank connection bootstrap (called by the frontend).
+//   GET   → returns a connect token for the Pluggy Connect widget.
+//   POST { itemId } → registers the connected item's accounts in `accounts`.
+// Authenticates with the user's JWT (Authorization: Bearer <supabase access token>)
+// and writes with the service role, pinning user_id = the signed-in user.
 //
 // Deploy: supabase functions deploy pluggy-connect
 
@@ -22,18 +22,18 @@ Deno.serve(async (req) => {
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "sem autenticação" }, 401);
+    if (!authHeader) return json({ error: "missing authentication" }, 401);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Resolve o usuário a partir do JWT enviado pelo frontend.
+    // Resolve the user from the JWT sent by the frontend.
     const { data: userData, error: uErr } = await supabase.auth.getUser(
       authHeader.replace("Bearer ", ""),
     );
-    if (uErr || !userData.user) return json({ error: "usuário inválido" }, 401);
+    if (uErr || !userData.user) return json({ error: "invalid user" }, 401);
     const userId = userData.user.id;
 
     const apiKey = await pluggyAuth(
@@ -51,10 +51,10 @@ Deno.serve(async (req) => {
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
       const itemId = body.itemId as string | undefined;
-      if (!itemId) return json({ error: "itemId obrigatório" }, 400);
+      if (!itemId) return json({ error: "itemId is required" }, 400);
 
       const item = await pluggyItem(apiKey, itemId);
-      const institution = item?.connector?.name ?? "Banco";
+      const institution = item?.connector?.name ?? "Bank";
       const accounts = await pluggyAccounts(apiKey, itemId);
 
       const rows = accounts.map((a) => ({
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, accounts: rows.length });
     }
 
-    return json({ error: "método não suportado" }, 405);
+    return json({ error: "method not allowed" }, 405);
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

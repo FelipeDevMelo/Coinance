@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { MONTH_LABEL } from "./finance";
 import type {
   Account,
   Category,
@@ -14,14 +15,14 @@ import type {
   MonthPoint,
 } from "./types";
 
-// Camada de acesso a dados. Cada função devolve os tipos de types.ts já
-// prontos — as telas não sabem que existe Supabase por trás.
-// Postgres `numeric` volta como string no supabase-js → Number() aqui.
+// Data access layer. Each function returns ready-made types from types.ts —
+// the screens don't know Supabase is behind it.
+// Postgres `numeric` comes back as a string in supabase-js → Number() here.
 
 function client() {
   if (!supabase) {
     throw new Error(
-      "Supabase não configurado. Preencha .env.local com NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY."
+      "Supabase is not configured. Fill in .env.local with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
     );
   }
   return supabase;
@@ -70,7 +71,7 @@ export async function getTransactions(): Promise<Transaction[]> {
   }));
 }
 
-// Marca/desmarca uma transação como transferência interna (fora dos totais).
+// Marks/unmarks a transaction as an internal transfer (excluded from totals).
 export async function setTransactionTransfer(
   txId: string,
   isTransfer: boolean
@@ -100,7 +101,7 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
   }));
 }
 
-// ---------- Mutações das fixas (CRUD) ----------
+// ---------- Recurring rule mutations (CRUD) ----------
 
 function ruleRow(input: RecurringRuleInput) {
   return {
@@ -114,7 +115,7 @@ function ruleRow(input: RecurringRuleInput) {
 }
 
 export async function createRule(input: RecurringRuleInput): Promise<void> {
-  // user_id vem do DEFAULT auth.uid() no Postgres (contexto do JWT).
+  // user_id comes from DEFAULT auth.uid() in Postgres (JWT context).
   const { error } = await client().from("recurring_rules").insert(ruleRow(input));
   if (error) throw error;
 }
@@ -135,15 +136,15 @@ export async function deleteRule(id: string): Promise<void> {
   if (error) throw error;
 }
 
-// ---------- Pagamentos das fixas (marcar como pago no mês) ----------
+// ---------- Recurring payments (mark as paid for the month) ----------
 
-/** 1º dia do mês corrente em "YYYY-MM-01" (competência). */
+/** First day of the current month as "YYYY-MM-01" (competence month). */
 export function currentCompetence(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 }
 
-/** IDs das fixas já quitadas no mês informado. */
+/** IDs of the recurring rules already paid in the given month. */
 export async function getPaidRuleIds(
   month: string = currentCompetence()
 ): Promise<Set<string>> {
@@ -155,7 +156,7 @@ export async function getPaidRuleIds(
   return new Set((data ?? []).map((r) => r.rule_id));
 }
 
-/** Marca/desmarca uma fixa como paga no mês (upsert idempotente / delete). */
+/** Marks/unmarks a recurring rule as paid for the month (idempotent upsert / delete). */
 export async function setPaid(
   ruleId: string,
   paid: boolean,
@@ -177,7 +178,7 @@ export async function setPaid(
   }
 }
 
-// ---------- Parcelamentos (CRUD) ----------
+// ---------- Installments (CRUD) ----------
 
 function installmentRow(input: InstallmentInput) {
   return {
@@ -260,7 +261,7 @@ export async function setInstallmentPaid(
   }
 }
 
-// ---------- Categorias (gestão) ----------
+// ---------- Categories (management) ----------
 
 export async function createCategory(
   name: string,
@@ -283,14 +284,14 @@ export async function updateCategory(
   if (error) throw error;
 }
 
-// Remove a categoria. Os FKs são ON DELETE SET NULL → transações/fixas/parcelas
-// ficam "sem categoria" (não são apagadas).
+// Deletes the category. The FKs are ON DELETE SET NULL → transactions/rules/
+// installments become "uncategorized" (they are not deleted).
 export async function deleteCategory(id: string): Promise<void> {
   const { error } = await client().from("categories").delete().eq("id", id);
   if (error) throw error;
 }
 
-// Mescla `fromId` em `toId`: move tudo que aponta pra origem e apaga a origem.
+// Merges `fromId` into `toId`: moves everything pointing at the source, then deletes it.
 export async function mergeCategories(
   fromId: string,
   toId: string
@@ -307,7 +308,7 @@ export async function mergeCategories(
   if (error) throw error;
 }
 
-// Recategoriza uma transação (usado na tela Transações).
+// Recategorizes a transaction (used on the Transactions screen).
 export async function updateTransactionCategory(
   txId: string,
   categoryId: string | null
@@ -319,7 +320,7 @@ export async function updateTransactionCategory(
   if (error) throw error;
 }
 
-// Contagem de transações por categoria (pra ajudar a decidir o que mesclar).
+// Transaction count per category (helps decide what to merge).
 export async function getCategoryUsage(): Promise<Map<string, number>> {
   const { data, error } = await client()
     .from("transactions")
@@ -332,7 +333,7 @@ export async function getCategoryUsage(): Promise<Map<string, number>> {
   return map;
 }
 
-// ---------- Orçamentos ----------
+// ---------- Budgets ----------
 
 export async function getBudgets(): Promise<Budget[]> {
   const { data, error } = await client()
@@ -346,7 +347,7 @@ export async function getBudgets(): Promise<Budget[]> {
   }));
 }
 
-// Cria ou atualiza o orçamento de uma categoria (1 por categoria).
+// Creates or updates a category's budget (one per category).
 export async function upsertBudget(
   categoryId: string,
   monthlyLimit: number
@@ -365,7 +366,7 @@ export async function deleteBudget(id: string): Promise<void> {
   if (error) throw error;
 }
 
-// ---------- Metas ----------
+// ---------- Goals ----------
 
 export async function getGoals(): Promise<Goal[]> {
   const { data, error } = await client()
@@ -409,7 +410,7 @@ export async function deleteGoal(id: string): Promise<void> {
   if (error) throw error;
 }
 
-// ---------- Regras de categorização ----------
+// ---------- Categorization rules ----------
 
 export async function getCategoryRules(): Promise<CategoryRule[]> {
   const { data, error } = await client()
@@ -439,7 +440,7 @@ export async function deleteCategoryRule(id: string): Promise<void> {
   if (error) throw error;
 }
 
-// Aplica as regras às transações já existentes (retroativo). Retorna quantas mudaram.
+// Applies the rules to existing transactions (retroactive). Returns how many changed.
 export async function applyCategoryRules(
   rules: CategoryRule[],
   transactions: Transaction[]
@@ -461,10 +462,10 @@ export async function applyCategoryRules(
   return changed;
 }
 
-// Agregados vindos das views — colunas já em camelCase (ver 0002_views.sql).
+// Aggregates coming from the views — columns already in camelCase (see 0002_views.sql).
 export async function getCategorySlices(): Promise<CategorySlice[]> {
   const { data, error } = await client()
-    .from("v_gastos_por_categoria")
+    .from("v_spending_by_category")
     .select("*");
   if (error) throw error;
   return (data ?? []).map((r) => ({
@@ -476,11 +477,11 @@ export async function getCategorySlices(): Promise<CategorySlice[]> {
 }
 
 export async function getProjection(): Promise<MonthPoint[]> {
-  const { data, error } = await client().from("v_projecao_fixas").select("*");
+  const { data, error } = await client().from("v_recurring_projection").select("*");
   if (error) throw error;
   return (data ?? []).map((r) => ({
     month: r.month,
-    label: r.label,
+    label: MONTH_LABEL[Number(String(r.month).slice(5, 7)) - 1],
     realized: Number(r.realized),
     projected: Number(r.projected),
     isFuture: r.isFuture,

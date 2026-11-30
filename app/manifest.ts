@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-// Web App Manifest — habilita "Adicionar à tela inicial" com ícone próprio
-// e abertura em tela cheia (standalone). Next serve isto em /manifest.webmanifest.
+// Web App Manifest — enables "Add to Home Screen" with its own icon and
+// full-screen (standalone) launch. Next serves this at /manifest.webmanifest.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Finanças — MVP",
-    short_name: "Finanças",
-    description: "Controle financeiro pessoal com projeção de despesas fixas",
+    name: "Coinance",
+    short_name: "Coinance",
+    description: "Self-hosted personal finance: Open Finance sync, budgets, goals and cash-flow forecast",
     start_url: "/",
     display: "standalone",
     background_color: "#0a0a0b",

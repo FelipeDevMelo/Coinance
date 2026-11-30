@@ -23,7 +23,7 @@ const PALETTE = [
   "--series-5", "--series-6", "--series-7", "--series-8",
 ];
 
-export default function Categorias() {
+export default function Categories() {
   const [cats, setCats] = useState<Category[] | null>(null);
   const [usage, setUsage] = useState<Map<string, number>>(new Map());
   const [rules, setRules] = useState<CategoryRule[]>([]);
@@ -33,15 +33,15 @@ export default function Categorias() {
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
 
-  // criar
+  // create
   const [newName, setNewName] = useState("");
-  // editar inline
+  // inline edit
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
-  // mesclar
+  // merge
   const [mergeFrom, setMergeFrom] = useState("");
   const [mergeTo, setMergeTo] = useState("");
-  // regra
+  // rule
   const [ruleText, setRuleText] = useState("");
   const [ruleCat, setRuleCat] = useState("");
 
@@ -86,7 +86,7 @@ export default function Categorias() {
 
   function addCategory() {
     const name = newName.trim();
-    if (!name) return setErr("Dê um nome à categoria.");
+    if (!name) return setErr("Give the category a name.");
     const color = PALETTE[list.length % PALETTE.length];
     run(async () => {
       await createCategory(name, color);
@@ -96,7 +96,7 @@ export default function Categorias() {
 
   function saveEdit(id: string) {
     const name = editName.trim();
-    if (!name) return setErr("O nome não pode ficar vazio.");
+    if (!name) return setErr("The name cannot be empty.");
     run(async () => {
       await updateCategory(id, { name });
       setEditingId(null);
@@ -104,11 +104,11 @@ export default function Categorias() {
   }
 
   function doMerge() {
-    if (!mergeFrom || !mergeTo) return setErr("Escolha origem e destino.");
-    if (mergeFrom === mergeTo) return setErr("Origem e destino têm que ser diferentes.");
+    if (!mergeFrom || !mergeTo) return setErr("Choose a source and a destination.");
+    if (mergeFrom === mergeTo) return setErr("Source and destination must be different.");
     const from = list.find((c) => c.id === mergeFrom)?.name;
     const to = list.find((c) => c.id === mergeTo)?.name;
-    if (!window.confirm(`Mover tudo de "${from}" para "${to}" e apagar "${from}"?`)) return;
+    if (!window.confirm(`Move everything from "${from}" to "${to}" and delete "${from}"?`)) return;
     run(async () => {
       await mergeCategories(mergeFrom, mergeTo);
       setMergeFrom("");
@@ -120,8 +120,8 @@ export default function Categorias() {
     const n = usage.get(c.id) ?? 0;
     const msg =
       n > 0
-        ? `Remover "${c.name}"? ${n} transação(ões) ficarão sem categoria.`
-        : `Remover "${c.name}"?`;
+        ? `Delete "${c.name}"? ${n} transaction(s) will become uncategorized.`
+        : `Delete "${c.name}"?`;
     if (!window.confirm(msg)) return;
     run(async () => deleteCategory(c.id));
   }
@@ -130,8 +130,8 @@ export default function Categorias() {
 
   function addRule() {
     const text = ruleText.trim();
-    if (!text) return setErr("Informe o texto que aparece na descrição.");
-    if (!ruleCat) return setErr("Escolha a categoria de destino.");
+    if (!text) return setErr("Enter the text that appears in the description.");
+    if (!ruleCat) return setErr("Choose the destination category.");
     run(async () => {
       await createCategoryRule(text, ruleCat);
       setRuleText("");
@@ -145,7 +145,7 @@ export default function Categorias() {
     setInfo(null);
     applyCategoryRules(rules, txs)
       .then((n) => {
-        setInfo(`${n} transação(ões) recategorizada(s).`);
+        setInfo(`${n} transaction(s) recategorized.`);
         return load();
       })
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
@@ -155,8 +155,8 @@ export default function Categorias() {
   return (
     <div>
       <PageHeader
-        title="Categorias"
-        subtitle="Renomeie, mescle e limpe as categorias que vêm do Pluggy"
+        title="Categories"
+        subtitle="Rename, merge and clean up the categories that come from Pluggy"
       />
 
       {err && (
@@ -170,18 +170,18 @@ export default function Categorias() {
         </p>
       )}
 
-      {/* Criar + mesclar */}
+      {/* Create + merge */}
       <section className="nb-card mb-6 grid gap-4 p-5 md:grid-cols-2">
         <div>
           <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">
-            Nova categoria
+            New category
           </h2>
           <div className="flex gap-2">
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addCategory()}
-              placeholder="Ex.: Mercado"
+              placeholder="e.g. Groceries"
               className="nb-input flex-1 px-3 py-2 text-sm"
             />
             <button
@@ -189,14 +189,14 @@ export default function Categorias() {
               disabled={busy}
               className="nb-btn nb-btn-primary px-3 py-2 text-xs"
             >
-              Adicionar
+              Add
             </button>
           </div>
         </div>
 
         <div>
           <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">
-            Mesclar (juntar duplicadas)
+            Merge (combine duplicates)
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -204,7 +204,7 @@ export default function Categorias() {
               onChange={(e) => setMergeFrom(e.target.value)}
               className="nb-input flex-1 px-2 py-2 text-sm"
             >
-              <option value="">origem…</option>
+              <option value="">source…</option>
               {list.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -215,7 +215,7 @@ export default function Categorias() {
               onChange={(e) => setMergeTo(e.target.value)}
               className="nb-input flex-1 px-2 py-2 text-sm"
             >
-              <option value="">destino…</option>
+              <option value="">destination…</option>
               {list.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -225,33 +225,33 @@ export default function Categorias() {
               disabled={busy}
               className="nb-btn nb-btn-ghost px-3 py-2 text-xs"
             >
-              Mesclar
+              Merge
             </button>
           </div>
         </div>
       </section>
 
-      {/* Regras de categorização automática */}
+      {/* Automatic categorization rules */}
       <section className="nb-card mb-6 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-black uppercase tracking-wide text-muted">
-            Regras automáticas
+            Automatic rules
           </h2>
           <button
             onClick={applyRulesNow}
             disabled={busy || rules.length === 0}
             className="nb-btn nb-btn-ghost px-3 py-1.5 text-xs"
           >
-            Aplicar às transações existentes
+            Apply to existing transactions
           </button>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-muted">Se a descrição contém</span>
+          <span className="text-xs font-bold text-muted">If the description contains</span>
           <input
             value={ruleText}
             onChange={(e) => setRuleText(e.target.value)}
-            placeholder="ex.: IFOOD"
+            placeholder="e.g. UBER"
             className="nb-input w-40 px-3 py-2 text-sm"
           />
           <span className="text-xs font-bold text-muted">→</span>
@@ -260,27 +260,27 @@ export default function Categorias() {
             onChange={(e) => setRuleCat(e.target.value)}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">categoria…</option>
+            <option value="">category…</option>
             {list.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
           <button onClick={addRule} disabled={busy} className="nb-btn nb-btn-primary px-3 py-2 text-xs">
-            Adicionar regra
+            Add rule
           </button>
         </div>
 
         {rules.length === 0 ? (
           <p className="text-xs text-muted">
-            Nenhuma regra. Elas são aplicadas em cada sync novo e você pode rodar
-            nas transações antigas com o botão acima.
+            No rules yet. They are applied on every new sync, and you can run them
+            on older transactions with the button above.
           </p>
         ) : (
           <div className="flex flex-col gap-1.5">
             {rules.map((r) => (
               <div key={r.id} className="flex items-center justify-between border-2 border-hairline px-3 py-1.5 text-sm">
                 <span className="text-ink-2">
-                  contém <span className="font-bold text-ink">“{r.matchText}”</span> →{" "}
+                  contains <span className="font-bold text-ink">“{r.matchText}”</span> →{" "}
                   <span className="font-bold text-ink">{catName(r.categoryId)}</span>
                 </span>
                 <button
@@ -288,7 +288,7 @@ export default function Categorias() {
                   disabled={busy}
                   className="nb-btn nb-btn-ghost px-2 py-0.5 text-[10px] text-critical"
                 >
-                  Remover
+                  Remove
                 </button>
               </div>
             ))}
@@ -296,11 +296,11 @@ export default function Categorias() {
         )}
       </section>
 
-      {/* Lista */}
+      {/* List */}
       <section className="nb-card p-5">
         {list.length === 0 ? (
           <p className="py-6 text-center text-sm font-semibold text-muted">
-            Nenhuma categoria ainda.
+            No categories yet.
           </p>
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
@@ -342,14 +342,14 @@ export default function Categorias() {
                         disabled={busy}
                         className="nb-btn nb-btn-primary px-3 py-1.5 text-[11px]"
                       >
-                        Salvar
+                        Save
                       </button>
                       <button
                         onClick={() => setEditingId(null)}
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                       >
-                        Cancelar
+                        Cancel
                       </button>
                     </>
                   ) : (
@@ -363,14 +363,14 @@ export default function Categorias() {
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                       >
-                        Renomear
+                        Rename
                       </button>
                       <button
                         onClick={() => removeCategory(c)}
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                       >
-                        Remover
+                        Delete
                       </button>
                     </>
                   )}

@@ -4,16 +4,16 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { getConnectToken, registerItem } from "@/lib/pluggy";
 
-// O SDK do Pluggy toca `window` no carregamento do módulo → carrega só no
-// client (ssr:false), senão o prerender do Next quebra.
+// The Pluggy SDK touches `window` at module load → load it client-only
+// (ssr:false), otherwise Next's prerender breaks.
 const PluggyConnect = dynamic(
   () => import("react-pluggy-connect").then((m) => m.PluggyConnect),
   { ssr: false }
 );
 
-// Botão "Conectar conta": busca o token, abre o widget do Pluggy e, no
-// sucesso, registra as contas via pluggy-connect. O extrato em si só aparece
-// depois que o pluggy-sync rodar (agendado 2x/dia).
+// "Connect account" button: fetches the token, opens the Pluggy widget and, on
+// success, registers the accounts via pluggy-connect. The statement itself
+// only shows up after pluggy-sync runs (scheduled twice a day).
 export default function ConnectAccountButton({
   onConnected,
 }: {
@@ -24,7 +24,7 @@ export default function ConnectAccountButton({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Sandbox liga bancos de teste do Pluggy (defina NEXT_PUBLIC_PLUGGY_SANDBOX=true).
+  // Sandbox enables Pluggy's test banks (set NEXT_PUBLIC_PLUGGY_SANDBOX=true).
   const includeSandbox = process.env.NEXT_PUBLIC_PLUGGY_SANDBOX === "true";
 
   async function start() {
@@ -42,11 +42,11 @@ export default function ConnectAccountButton({
 
   async function handleSuccess(data: { item: { id: string } }) {
     setToken(null);
-    setStatus("Registrando contas…");
+    setStatus("Registering accounts…");
     try {
       const n = await registerItem(data.item.id);
       setStatus(
-        `${n} conta(s) conectada(s). O extrato aparece no próximo sync.`
+        `${n} account(s) connected. Your statement will appear on the next sync.`
       );
       onConnected?.();
     } catch (e) {
@@ -55,7 +55,7 @@ export default function ConnectAccountButton({
     }
   }
 
-  // Dark é o default; a variante clara é a classe `.light`.
+  // Dark is the default; the light variant is the `.light` class.
   const dark =
     typeof document !== "undefined" &&
     !document.documentElement.classList.contains("light");
@@ -67,7 +67,7 @@ export default function ConnectAccountButton({
         disabled={loading}
         className="nb-btn nb-btn-primary px-4 py-2 text-sm"
       >
-        {loading ? "Abrindo…" : "+ Conectar conta"}
+        {loading ? "Opening…" : "+ Connect account"}
       </button>
 
       {status && (
@@ -88,7 +88,7 @@ export default function ConnectAccountButton({
           theme={dark ? "dark" : "light"}
           onSuccess={handleSuccess}
           onError={(err) =>
-            setError(err.message || "Erro na conexão com o banco.")
+            setError(err.message || "Error connecting to the bank.")
           }
           onClose={() => setToken(null)}
         />

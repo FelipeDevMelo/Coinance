@@ -1,10 +1,10 @@
-// Keep-alive do Supabase free tier.
+// Supabase free-tier keep-alive.
 //
-// O free tier pausa o projeto após ~7 dias SEM atividade externa. O pg_cron
-// interno não conta (e para junto quando pausa). Como só uso o app 1x/mês,
-// sempre estouraria esse limite. Esta rota faz uma consulta real ao banco;
-// o Vercel Cron a chama todo dia (ver vercel.json), zerando o relógio de
-// inatividade. É uma leitura inofensiva — RLS barra qualquer linha.
+// The free tier pauses a project after ~7 days WITHOUT external activity. The
+// internal pg_cron doesn't count (and stops when the project pauses). If you
+// only open the app occasionally, you'd hit that limit. This route makes a
+// real query to the database; Vercel Cron calls it daily (see vercel.json),
+// resetting the inactivity clock. It's a harmless read — RLS blocks every row.
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,13 +15,13 @@ export async function GET() {
 
   if (!url || !key) {
     return Response.json(
-      { ok: false, reason: "env NEXT_PUBLIC_SUPABASE_* ausente" },
+      { ok: false, reason: "env NEXT_PUBLIC_SUPABASE_* missing" },
       { status: 500 }
     );
   }
 
   try {
-    // Query real no PostgREST → toca o banco → conta como atividade.
+    // Real query through PostgREST → touches the database → counts as activity.
     const r = await fetch(`${url}/rest/v1/categories?select=id&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       cache: "no-store",

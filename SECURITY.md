@@ -1,23 +1,24 @@
-# Política de segurança
+# Security policy
 
-Este app lida com **dados financeiros**. Cada pessoa roda a **própria instância**
-(próprio projeto Supabase e próprias credenciais Pluggy) — não existe servidor
-central com dados de usuários.
+This app handles **financial data**. Everyone runs their **own instance** (their
+own Supabase project and their own Pluggy credentials) — there is no central
+server holding user data.
 
-## Boas práticas ao hospedar
+## Good practices when self-hosting
 
-- **Nunca** commite `.env.local` nem chaves. A `service_role` do Supabase e o
-  `PLUGGY_CLIENT_SECRET` ficam só nas Edge Functions (`supabase secrets set`) e
-  no Vault — jamais no frontend.
-- O frontend usa apenas a chave `anon`; a proteção dos dados vem do **Row Level
-  Security** (todas as tabelas têm RLS por `user_id`). Não desligue o RLS.
-- Mantenha o Supabase Auth restrito ao seu e-mail (desative novos cadastros se o
-  app for só seu).
+- **Never** commit `.env.local` or any key. The Supabase `service_role` key and
+  `PLUGGY_CLIENT_SECRET` live only in the Edge Functions (`supabase secrets set`)
+  and in the Vault — never in the frontend.
+- The frontend only uses the `anon` key; data protection comes from **Row Level
+  Security** (every table has RLS by `user_id`). Do not turn RLS off.
+- Keep Supabase Auth restricted to your own email (disable new sign-ups if the
+  app is only for you).
 
-## Reportando uma vulnerabilidade
+## Reporting a vulnerability
 
-Não abra issue pública. Use **Security → Report a vulnerability** (GitHub
-Private Vulnerability Reporting) neste repositório. Respondo em até 7 dias.
+Please don't open a public issue. Use **Security → Report a vulnerability**
+(GitHub Private Vulnerability Reporting) on this repository. I aim to reply
+within 7 days.
 
-Se você commitou uma chave por engano: **revogue/rotacione imediatamente** —
-apagar o commit não basta.
+If you committed a key by mistake: **revoke/rotate it immediately** — deleting
+the commit is not enough.

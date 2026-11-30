@@ -2,9 +2,9 @@
 
 import MobileNav from "@/components/MobileNav";
 
-// Casca responsiva: no celular é uma coluna com barra de abas fixa embaixo
-// (app nativo); a partir de lg vira sidebar fixa à esquerda + área de conteúdo
-// larga, pra aproveitar a tela do PC.
+// Responsive shell: on mobile it's a single column with a fixed tab bar at the
+// bottom (native-app feel); from lg up it becomes a fixed left sidebar plus a
+// wide content area to make use of the desktop screen.
 export default function AppShell({
   email,
   onSignOut,

@@ -15,14 +15,21 @@ import {
 import { BRL } from "@/lib/finance";
 import type { Transaction, Category, Account } from "@/lib/types";
 
-// "2026-07" → "jul/2026"
+// "2026-07" → "Jul 2026"
 function ymLabel(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
-  const n = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-  return `${n[m - 1]}/${y}`;
+  const n = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${n[m - 1]} ${y}`;
 }
 
-export default function Transacoes() {
+// "2026-07-04" → "Jul 4, 2026"
+function dateLabel(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const n = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${n[m - 1]} ${d}, ${y}`;
+}
+
+export default function Transactions() {
   const [data, setData] = useState<{
     transactions: Transaction[];
     categories: Category[];
@@ -31,7 +38,7 @@ export default function Transacoes() {
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
-  // filtros
+  // filters
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [acc, setAcc] = useState("");
@@ -92,7 +99,7 @@ export default function Transacoes() {
       (!month || t.date.startsWith(month))
   );
 
-  // Resumo do filtro — transferências ficam de fora dos totais.
+  // Filter summary — transfers are excluded from the totals.
   const real = rows.filter((t) => !t.isTransfer);
   const inc = real.filter((t) => t.type === "income").reduce((a, t) => a + t.amount, 0);
   const exp = real.filter((t) => t.type === "expense").reduce((a, t) => a + t.amount, 0);
@@ -107,61 +114,61 @@ export default function Transacoes() {
 
   return (
     <div>
-      <PageHeader title="Transações" subtitle="Extrato sincronizado via Pluggy" />
+      <PageHeader title="Transactions" subtitle="Statement synced via Pluggy" />
       <div className="mb-5 flex flex-wrap items-start gap-2">
         <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
         <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
       </div>
 
-      {/* Filtros */}
+      {/* Filters */}
       <section className="nb-card mb-4 p-4">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar descrição…"
+          placeholder="Search description…"
           className="nb-input mb-2 w-full px-3 py-2 text-sm"
         />
         <div className="flex flex-wrap items-center gap-2">
           <select value={month} onChange={(e) => setMonth(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">Todos os meses</option>
+            <option value="">All months</option>
             {months.map((m) => (
               <option key={m} value={m}>{ymLabel(m)}</option>
             ))}
           </select>
           <select value={cat} onChange={(e) => setCat(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">Todas categorias</option>
+            <option value="">All categories</option>
             {data.categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
           <select value={acc} onChange={(e) => setAcc(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">Todas contas</option>
+            <option value="">All accounts</option>
             {data.accounts.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
           {hasFilter && (
             <button onClick={clearFilters} className="nb-btn nb-btn-ghost px-3 py-2 text-xs">
-              Limpar
+              Clear
             </button>
           )}
         </div>
       </section>
 
-      {/* Resumo do filtro */}
+      {/* Filter summary */}
       <section className="mb-4 flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
-        <span className="nb-chip bg-surface-2 px-2 py-1 text-muted">{real.length} lançamento(s)</span>
+        <span className="nb-chip bg-surface-2 px-2 py-1 text-muted">{real.length} transaction(s)</span>
         <span className="nb-chip bg-surface-2 px-2 py-1 text-good">+ {BRL.format(inc)}</span>
         <span className="nb-chip bg-surface-2 px-2 py-1 text-critical">− {BRL.format(exp)}</span>
-        <span className="nb-chip bg-surface-2 px-2 py-1 text-ink">saldo {BRL.format(inc - exp)}</span>
+        <span className="nb-chip bg-surface-2 px-2 py-1 text-ink">balance {BRL.format(inc - exp)}</span>
       </section>
 
       {rows.length === 0 ? (
         <section className="nb-card p-5">
           <p className="py-6 text-center text-sm font-semibold text-muted">
             {data.transactions.length === 0
-              ? "Nenhuma transação ainda. Conecte uma conta pra o sync trazer o extrato."
-              : "Nenhuma transação bate com os filtros."}
+              ? "No transactions yet. Connect an account so the sync can bring in your statement."
+              : "No transactions match the filters."}
           </p>
         </section>
       ) : (
@@ -171,7 +178,7 @@ export default function Transacoes() {
               key={t.id}
               className={`nb-card p-3.5 ${t.isTransfer ? "opacity-55" : ""}`}
             >
-              {/* Linha 1: descrição + valor */}
+              {/* Row 1: description + amount */}
               <div className="flex items-start justify-between gap-3">
                 <span className="min-w-0 flex-1 break-words text-sm font-bold text-ink">
                   {t.description}
@@ -190,21 +197,21 @@ export default function Transacoes() {
                 </span>
               </div>
 
-              {/* Linha 2: data · conta */}
+              {/* Row 2: date · account */}
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-wide text-muted">
-                <span className="tnum">{t.date.split("-").reverse().join("/")}</span>
+                <span className="tnum">{dateLabel(t.date)}</span>
                 <span>·</span>
                 <span>{accName(t.accountId)}</span>
               </div>
 
-              {/* Linha 3: categoria + transferência */}
+              {/* Row 3: category + transfer */}
               <div className="mt-2.5 flex items-center gap-2">
                 <select
                   value={t.categoryId ?? ""}
                   onChange={(e) => recategorize(t.id, e.target.value)}
                   className="nb-input min-w-0 flex-1 px-2 py-2 text-xs text-ink-2"
                 >
-                  <option value="">— sem categoria —</option>
+                  <option value="">— uncategorized —</option>
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -216,7 +223,7 @@ export default function Transacoes() {
                     onChange={(e) => toggleTransfer(t.id, e.target.checked)}
                     className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
                   />
-                  Transf.
+                  Transfer
                 </label>
               </div>
             </li>

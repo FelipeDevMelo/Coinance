@@ -7,14 +7,14 @@ import type {
   MonthPoint,
 } from "./types";
 
-export const BRL = new Intl.NumberFormat("pt-BR", {
+export const BRL = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "BRL",
 });
 
-const MES_LABEL = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+export const MONTH_LABEL = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Soma de despesas agrupada por categoria — alimenta o gráfico "onde gasto". */
+/** Expenses summed per category — feeds the "where my money goes" chart. */
 export function spendingByCategory(
   transactions: Transaction[],
   categories: Category[]
@@ -35,7 +35,7 @@ export function spendingByCategory(
     .sort((a, b) => b.total - a.total);
 }
 
-/** KPIs do mês: receita, despesa e saldo. */
+/** Monthly KPIs: income, expenses and balance. */
 export function monthlyTotals(transactions: Transaction[]) {
   let income = 0;
   let expense = 0;
@@ -47,7 +47,7 @@ export function monthlyTotals(transactions: Transaction[]) {
   return { income, expense, balance: income - expense };
 }
 
-/** Saldo líquido mensal de um conjunto de fixas (receitas - despesas). */
+/** Net monthly amount of a set of recurring rules (income - expenses). */
 function netOfRules(rules: RecurringRule[]): number {
   return rules.reduce(
     (acc, r) => acc + (r.type === "income" ? r.amount : -r.amount),
@@ -56,9 +56,9 @@ function netOfRules(rules: RecurringRule[]): number {
 }
 
 /**
- * Fluxo de caixa: mês atual (realizado) + N meses à frente projetados só
- * com as regras fixas. A projeção é virtual — não grava transação futura,
- * exatamente como a view v_projecao_fixas fará no Postgres.
+ * Cash flow: current month (realized) + N months ahead projected from the
+ * recurring rules only. The projection is virtual — no future transaction
+ * is stored.
  */
 export function cashflowProjection(
   transactions: Transaction[],
@@ -77,7 +77,7 @@ export function cashflowProjection(
     const yy = date.getFullYear();
     points.push({
       month: `${yy}-${String(mm + 1).padStart(2, "0")}`,
-      label: MES_LABEL[mm],
+      label: MONTH_LABEL[mm],
       realized: i === 0 ? realizedNet : 0,
       projected: i === 0 ? 0 : fixedNet,
       isFuture: i > 0,
@@ -86,22 +86,22 @@ export function cashflowProjection(
   return points;
 }
 
-/** Total mensal comprometido com fixas (o "piso" de gasto). */
+/** Monthly total committed to recurring rules (the spending "floor"). */
 export function fixedMonthlyLoad(rules: RecurringRule[]) {
   const income = rules.filter((r) => r.type === "income").reduce((a, r) => a + r.amount, 0);
   const expense = rules.filter((r) => r.type === "expense").reduce((a, r) => a + r.amount, 0);
   return { income, expense, net: income - expense };
 }
 
-// ---------- Orçamento / tendência ----------
+// ---------- Budget / trend ----------
 
-/** "YYYY-MM" do mês corrente. */
+/** "YYYY-MM" of the current month. */
 export function currentYM(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Despesa por categoria num mês "YYYY-MM" → Map(categoryId → total). */
+/** Expenses per category in a "YYYY-MM" month → Map(categoryId → total). */
 export function expenseByCategory(
   transactions: Transaction[],
   ym: string
@@ -121,7 +121,7 @@ export interface TrendPoint {
   expense: number;
 }
 
-/** Receita/despesa dos últimos N meses (inclui o corrente). */
+/** Income/expenses for the last N months (including the current one). */
 export function monthlyTrend(
   transactions: Transaction[],
   months = 6
@@ -138,32 +138,32 @@ export function monthlyTrend(
       if (t.type === "income") income += t.amount;
       else expense += t.amount;
     }
-    out.push({ month: ym, label: MES_LABEL[d.getMonth()], income, expense });
+    out.push({ month: ym, label: MONTH_LABEL[d.getMonth()], income, expense });
   }
   return out;
 }
 
-// ---------- Parcelamentos ----------
+// ---------- Installments ----------
 
-/** Diferença em meses entre dois "YYYY-MM..." (to - from). */
+/** Difference in months between two "YYYY-MM..." values (to - from). */
 export function monthDiff(fromYM: string, toYM: string): number {
   const [fy, fm] = fromYM.slice(0, 7).split("-").map(Number);
   const [ty, tm] = toYM.slice(0, 7).split("-").map(Number);
   return (ty - fy) * 12 + (tm - fm);
 }
 
-/** True se uma parcela cai no mês "YYYY-MM" informado. */
+/** True if a payment falls in the given "YYYY-MM" month. */
 export function installmentActiveInMonth(inst: Installment, ym: string): boolean {
   const d = monthDiff(inst.startMonth, ym);
   return d >= 0 && d <= inst.installments - 1;
 }
 
 /**
- * Status de um parcelamento no mês de referência.
- * Modelo do "restante": parcelas PASSADAS já foram cobradas no cartão (contam
- * como pagas); a parcela do MÊS ATUAL só conta como a pagar se `currentPaid`
- * for false; as FUTURAS sempre contam. Assim marcar a parcela do mês como paga
- * a tira do restante.
+ * Status of an installment plan in the reference month.
+ * "Remaining" model: PAST payments were already charged to the card (counted
+ * as paid); the CURRENT month's payment only counts as due if `currentPaid`
+ * is false; FUTURE ones always count. Marking this month's payment as paid
+ * removes it from the remaining total.
  */
 export function installmentStatus(
   inst: Installment,
@@ -175,11 +175,11 @@ export function installmentStatus(
   const finished = current > inst.installments;
   const activeThisMonth = current >= 1 && current <= inst.installments;
 
-  // Parcelas estritamente futuras (depois do mês de referência).
+  // Strictly future payments (after the reference month).
   const future = notStarted
     ? inst.installments
     : Math.max(inst.installments - current, 0);
-  // + a do mês atual, se ativa e ainda não paga.
+  // + this month's payment, if active and not yet paid.
   const remaining = future + (activeThisMonth && !currentPaid ? 1 : 0);
 
   return {
@@ -193,9 +193,9 @@ export function installmentStatus(
 }
 
 /**
- * Soma as parcelas ativas aos meses FUTUROS da projeção (como despesa).
- * Não mexe no mês corrente — lá o gasto real já vem do extrato do Pluggy,
- * evitando contar a mesma parcela duas vezes.
+ * Adds active installment payments to the FUTURE months of the forecast
+ * (as expenses). The current month is untouched — the real spending already
+ * comes from the Pluggy statement, which avoids double-counting a payment.
  */
 export function mergeInstallments(
   points: MonthPoint[],

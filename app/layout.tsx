@@ -3,12 +3,12 @@ import "./globals.css";
 import AuthGate from "@/components/AuthGate";
 
 export const metadata: Metadata = {
-  title: "Finanças — MVP",
-  description: "Controle financeiro pessoal com projeção de despesas fixas",
+  title: "Coinance",
+  description: "Self-hosted personal finance: Open Finance sync, budgets, goals and cash-flow forecast",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Finanças",
+    title: "Coinance",
     statusBarStyle: "black-translucent",
   },
 };
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body>
         <AuthGate>{children}</AuthGate>
       </body>

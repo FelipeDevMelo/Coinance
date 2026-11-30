@@ -2,7 +2,7 @@ import { renderAppIcon } from "@/lib/renderAppIcon";
 
 export const runtime = "edge";
 
-// Favicon (aba do navegador).
+// Favicon (browser tab).
 export const size = { width: 48, height: 48 };
 export const contentType = "image/png";
 

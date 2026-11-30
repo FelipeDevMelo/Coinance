@@ -7,7 +7,7 @@ import type { TrendPoint } from "@/lib/finance";
 import { BRL } from "@/lib/finance";
 import { useColors } from "@/lib/useColors";
 
-// Receita x despesa dos últimos meses — mostra a direção (piorando/melhorando).
+// Income vs expenses for the last months — shows the direction (worsening/improving).
 export default function TrendChart({ data }: { data: TrendPoint[] }) {
   const colors = useColors();
 
@@ -15,10 +15,10 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
     <div className="nb-card nb-pop p-5">
       <div className="mb-4">
         <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-          Tendência (últimos meses)
+          Trend (last months)
         </h2>
         <p className="ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-          Receita vs despesa por mês
+          Income vs expenses per month
         </p>
       </div>
 
@@ -41,8 +41,8 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
             />
             <Tooltip
               cursor={{ fill: "var(--gridline)", opacity: 0.3 }}
-              formatter={(v: number, name) => [BRL.format(v), name === "income" ? "Receita" : "Despesa"]}
-              labelFormatter={(l) => `Mês: ${l}`}
+              formatter={(v: number, name) => [BRL.format(v), name === "income" ? "Income" : "Expenses"]}
+              labelFormatter={(l) => `Month: ${l}`}
               contentStyle={{
                 background: "var(--surface-2)",
                 border: "2px solid var(--border-strong)",
@@ -54,7 +54,7 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
               }}
             />
             <Legend
-              formatter={(v) => (v === "income" ? "Receita" : "Despesa")}
+              formatter={(v) => (v === "income" ? "Income" : "Expenses")}
               wrapperStyle={{ fontSize: 11, textTransform: "uppercase", fontWeight: 700 }}
             />
             <Bar dataKey="income" fill={colors["--good"]} stroke="var(--border-strong)" strokeWidth={2} maxBarSize={28} />

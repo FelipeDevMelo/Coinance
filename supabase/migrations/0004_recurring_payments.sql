@@ -1,17 +1,17 @@
 -- ============================================================
 -- 0004_recurring_payments.sql
--- "Marcar fixa como paga" é um estado POR MÊS (competência), não um
--- booleano na regra — senão o aluguel pago em julho apareceria pago
--- pra sempre. Cada linha = uma fixa quitada num mês específico.
+-- "Mark recurring bill as paid" is state PER MONTH (competence), not a
+-- boolean on the rule — otherwise rent paid in July would show as paid
+-- forever. Each row = one recurring bill settled in a specific month.
 -- ============================================================
 
 create table if not exists recurring_payments (
   id                uuid primary key default gen_random_uuid(),
   user_id           uuid not null default auth.uid() references auth.users(id) on delete cascade,
   rule_id           uuid not null references recurring_rules(id) on delete cascade,
-  competence_month  date not null,   -- 1º dia do mês de competência (YYYY-MM-01)
+  competence_month  date not null,   -- first day of the competence month (YYYY-MM-01)
   paid_at           timestamptz not null default now(),
-  unique (rule_id, competence_month) -- idempotente: marcar 2x não duplica
+  unique (rule_id, competence_month) -- idempotent: marking twice doesn't duplicate
 );
 
 create index if not exists idx_payments_user_month

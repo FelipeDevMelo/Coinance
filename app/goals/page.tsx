@@ -7,13 +7,12 @@ import { getGoals, createGoal, updateGoal, deleteGoal } from "@/lib/data";
 import { BRL } from "@/lib/finance";
 import type { Goal } from "@/lib/types";
 
+// Accepts "1,234.50" (comma = thousands separator).
 function parseAmount(s: string): number {
-  let v = s.trim();
-  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-  return parseFloat(v);
+  return parseFloat(s.trim().replace(/,/g, ""));
 }
 
-export default function Metas() {
+export default function Goals() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -55,8 +54,8 @@ export default function Metas() {
   function add() {
     const t = parseAmount(target);
     const c = current ? parseAmount(current) : 0;
-    if (!name.trim()) return setErr("Dê um nome à meta.");
-    if (!(t > 0)) return setErr("Alvo tem que ser maior que zero.");
+    if (!name.trim()) return setErr("Give the goal a name.");
+    if (!(t > 0)) return setErr("Target must be greater than zero.");
     run(async () => {
       await createGoal(name.trim(), t, c || 0);
       setName("");
@@ -65,10 +64,10 @@ export default function Metas() {
     });
   }
 
-  // Soma/subtrai do valor atual (aporte rápido).
+  // Adds/subtracts from the current amount (quick contribution).
   function applyDelta(g: Goal, sign: 1 | -1) {
     const d = parseAmount(deltas[g.id] ?? "");
-    if (!(d > 0)) return setErr("Informe um valor pra somar/tirar.");
+    if (!(d > 0)) return setErr("Enter an amount to add/withdraw.");
     const next = Math.max(g.current + sign * d, 0);
     run(async () => {
       await updateGoal(g.id, { current: next });
@@ -79,8 +78,8 @@ export default function Metas() {
   return (
     <div>
       <PageHeader
-        title="Metas"
-        subtitle="Reserva de emergência e outros objetivos"
+        title="Goals"
+        subtitle="Emergency fund and other savings goals"
       />
 
       {err && (
@@ -89,14 +88,14 @@ export default function Metas() {
         </p>
       )}
 
-      {/* Nova meta */}
+      {/* New goal */}
       <section className="nb-card mb-6 p-5">
-        <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">Nova meta</h2>
+        <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">New goal</h2>
         <div className="flex flex-col gap-2">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Nome (ex.: Reserva de emergência)"
+            placeholder="Name (e.g. Emergency fund)"
             className="nb-input w-full px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -104,44 +103,44 @@ export default function Metas() {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               inputMode="decimal"
-              placeholder="Alvo (R$)"
+              placeholder="Target (BRL)"
               className="nb-input min-w-[7rem] flex-1 px-3 py-2 text-sm tnum"
             />
             <input
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
               inputMode="decimal"
-              placeholder="Já tenho (R$)"
+              placeholder="Saved so far (BRL)"
               className="nb-input min-w-[7rem] flex-1 px-3 py-2 text-sm tnum"
             />
             <button onClick={add} disabled={busy} className="nb-btn nb-btn-primary px-4 py-2 text-xs">
-              Criar
+              Create
             </button>
           </div>
         </div>
       </section>
 
       {goals.length === 0 ? (
-        <p className="py-6 text-center text-sm font-semibold text-muted">Nenhuma meta ainda.</p>
+        <p className="py-6 text-center text-sm font-semibold text-muted">No goals yet.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {goals.map((g) => {
             const pct = Math.min((g.current / g.target) * 100, 100);
             const done = g.current >= g.target;
-            const falta = Math.max(g.target - g.current, 0);
+            const remaining = Math.max(g.target - g.current, 0);
             return (
               <section key={g.id} className="nb-card p-5">
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <h3 className="font-black uppercase tracking-tight text-ink">{g.name}</h3>
                   <button
                     onClick={() =>
-                      window.confirm(`Apagar a meta "${g.name}"?`) &&
+                      window.confirm(`Delete the goal "${g.name}"?`) &&
                       run(async () => deleteGoal(g.id))
                     }
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-2 py-0.5 text-[10px] text-critical"
                   >
-                    Apagar
+                    Delete
                   </button>
                 </div>
                 <div className="mb-2 text-sm font-bold tnum text-ink-2">
@@ -155,14 +154,14 @@ export default function Metas() {
                   />
                 </div>
                 <div className="mb-3 text-[11px] font-bold uppercase tracking-wide text-muted">
-                  {done ? "🎉 meta batida!" : `faltam ${BRL.format(falta)} (${pct.toFixed(0)}%)`}
+                  {done ? "🎉 goal reached!" : `${BRL.format(remaining)} to go (${pct.toFixed(0)}%)`}
                 </div>
                 <div className="flex items-center gap-2">
                   <input
                     value={deltas[g.id] ?? ""}
                     onChange={(e) => setDeltas((s) => ({ ...s, [g.id]: e.target.value }))}
                     inputMode="decimal"
-                    placeholder="valor"
+                    placeholder="amount"
                     className="nb-input w-24 px-2 py-1 text-sm tnum"
                   />
                   <button
@@ -170,14 +169,14 @@ export default function Metas() {
                     disabled={busy}
                     className="nb-btn nb-btn-primary px-3 py-1 text-xs"
                   >
-                    + Aportar
+                    + Contribute
                   </button>
                   <button
                     onClick={() => applyDelta(g, -1)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1 text-xs"
                   >
-                    − Retirar
+                    − Withdraw
                   </button>
                 </div>
               </section>

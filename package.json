@@ -1,7 +1,7 @@
 {
-  "name": "financas-mvp",
+  "name": "coinance",
   "version": "0.1.0",
-  "description": "Controle financeiro pessoal self-hosted: Open Finance via Pluggy, Supabase e Next.js",
+  "description": "Self-hosted personal finance: Open Finance via Pluggy, Supabase and Next.js",
   "license": "MIT",
   "keywords": ["personal-finance", "open-finance", "pluggy", "supabase", "nextjs"],
   "scripts": {

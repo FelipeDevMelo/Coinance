@@ -1,17 +1,17 @@
 -- ============================================================
 -- 0007_link_rule_goal.sql
--- Vincula uma fixa a uma meta: marcar a fixa como paga no mês APORTA
--- automaticamente o valor dela na meta (e desmarcar retira).
--- Feito por gatilho no banco = atômico e idempotente (o unique de
--- recurring_payments impede aporte em dobro no mesmo mês).
+-- Links a recurring rule to a goal: marking the rule as paid for the month
+-- automatically CONTRIBUTES its amount to the goal (unmarking withdraws it).
+-- Done with a database trigger = atomic and idempotent (the unique constraint
+-- on recurring_payments prevents a double contribution in the same month).
 -- ============================================================
 
 alter table recurring_rules
   add column if not exists goal_id uuid references goals(id) on delete set null;
 
--- INSERT em recurring_payments  -> soma na meta vinculada
--- DELETE em recurring_payments  -> subtrai da meta
--- Roda no contexto do usuário (RLS das goals permite mexer só nas dele).
+-- INSERT into recurring_payments  -> adds to the linked goal
+-- DELETE from recurring_payments  -> subtracts from the goal
+-- Runs in the user's context (goals RLS only lets them touch their own).
 create or replace function apply_recurring_payment_to_goal()
 returns trigger
 language plpgsql
@@ -31,8 +31,8 @@ begin
     return NEW;
 
   elsif (TG_OP = 'DELETE') then
-    -- Se a fixa foi apagada (cascade), a linha some daqui e v_goal fica null:
-    -- aportes passados ficam na meta. Só o "desmarcar pago" direto subtrai.
+    -- If the rule was deleted (cascade), the row is gone and v_goal is null:
+    -- past contributions stay in the goal. Only a direct "unmark paid" subtracts.
     select goal_id, amount into v_goal, v_amount
       from recurring_rules where id = OLD.rule_id;
     if v_goal is not null then

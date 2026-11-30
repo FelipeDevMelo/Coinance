@@ -1,77 +1,79 @@
-# Finanças
+# Coinance
 
-Controle financeiro pessoal **self-hosted**: puxa seu extrato dos bancos via
-Open Finance ([Pluggy](https://pluggy.ai)), categoriza, projeta suas contas fixas
-e mostra pra onde o dinheiro está indo. Seus dados ficam **no seu** projeto
-Supabase — não existe servidor central.
+Self-hosted personal finance app: it pulls your statement from your banks via
+Open Finance ([Pluggy](https://pluggy.ai)), categorizes it, forecasts your
+recurring bills and shows where your money is going. Your data lives **in your
+own** Supabase project — there is no central server.
 
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3ECF8E)
 
-<!-- TODO: adicionar screenshots/GIF (desktop e mobile) em docs/ -->
+<!-- TODO: add screenshots/GIF (desktop and mobile) under docs/ -->
 
-## Funcionalidades
+## Features
 
-- **Dashboard** — KPIs do mês, gastos por categoria, fluxo de caixa e tendência mês a mês
-- **Transações** — extrato sincronizado automaticamente (2x/dia) ou sob demanda
-- **Projeção** — fluxo de caixa futuro a partir das contas fixas e parcelamentos
-- **Fixas e parcelas** — marcar como pago, parcelamentos de cartão
-- **Orçamento** por categoria, **metas** (ex.: reserva de emergência) e alertas
-- **Categorias** editáveis + **regras de categorização automática**
-- **Transferências** entre contas fora dos gastos
-- **PWA** responsivo (sidebar no desktop, navegação inferior no mobile), tema claro/escuro
+- **Dashboard** — monthly KPIs, spending by category, month-over-month trend, alerts
+- **Transactions** — statement synced automatically (twice a day) or on demand
+- **Forecast** — future cash flow built from recurring rules and installment plans
+- **Recurring bills & installments** — mark as paid, card installment plans
+- **Budgets** per category, **savings goals** (e.g. emergency fund) and alerts
+- **Editable categories** + **automatic categorization rules**
+- **Transfers** between your own accounts, kept out of the totals
+- **Responsive PWA** (sidebar on desktop, bottom navigation on mobile), light/dark theme
 
-## Arquitetura
+## Architecture
 
 ```
-Navegador (Next.js 14, App Router)
-   │  chave anon + RLS por user_id
+Browser (Next.js 14, App Router)
+   │  anon key + RLS per user_id
    ▼
-Supabase ── Postgres (tabelas, views, RLS)
-   │        └─ pg_cron + Vault ──► dispara o sync 2x/dia
+Supabase ── Postgres (tables, views, RLS)
+   │        └─ pg_cron + Vault ──► triggers the sync twice a day
    ▼
 Edge Functions (Deno) ── pluggy-connect · pluggy-sync · pluggy-sync-me
-   │  PLUGGY_CLIENT_ID/SECRET + service_role (só aqui, nunca no front)
+   │  PLUGGY_CLIENT_ID/SECRET + service_role (only here, never in the frontend)
    ▼
-Pluggy (Open Finance) ──► seus bancos
+Pluggy (Open Finance) ──► your banks
 ```
 
-| Pasta | O que tem |
+| Folder | What's in it |
 |---|---|
-| `app/`, `components/` | Telas e UI (Tailwind + Recharts) |
-| `lib/` | Acesso a dados, regras de projeção, tema |
+| `app/`, `components/` | Screens and UI (Tailwind + Recharts) |
+| `lib/` | Data access, forecast rules, theme |
 | `supabase/migrations/` | Schema, views, cron, RLS |
-| `supabase/functions/` | Sincronização com a Pluggy |
+| `supabase/functions/` | Pluggy synchronization |
 
-## Rodando
+## Getting started
 
-Pré-requisitos: Node 18+, conta no [Supabase](https://supabase.com) (plano Free
-serve) e conta no [Meu Pluggy](https://meu.pluggy.ai) (grátis, uso pessoal).
+Prerequisites: Node 18+, a [Supabase](https://supabase.com) account (the Free
+plan is enough) and a [Meu Pluggy](https://meu.pluggy.ai) account (free, personal use).
 
 ```bash
-git clone <este-repo> && cd <este-repo>
+git clone https://github.com/FelipeDevMelo/Coinance.git && cd Coinance
 npm install
-cp .env.example .env.local   # preencha URL e anon key do Supabase
+cp .env.example .env.local   # fill in your Supabase URL and anon key
 npm run dev                  # http://localhost:3000
 ```
 
-O passo a passo completo (schema, login, seed, Edge Functions, cron e deploy na
-Vercel) está no **[DEPLOY.md](DEPLOY.md)**.
+The complete walkthrough (schema, login, seed, Edge Functions, cron and Vercel
+deploy) is in **[DEPLOY.md](DEPLOY.md)**.
 
-> Sem as variáveis do Supabase o app não carrega dados — não há modo demo ainda
-> (veja o [ROADMAP](ROADMAP.md)).
+> Without the Supabase variables the app has no data to show — there is no demo
+> mode yet (see the [ROADMAP](ROADMAP.md)).
+>
+> Pluggy covers **Brazilian** banks, so amounts are in BRL (the UI itself is in English).
 
-## Segurança e privacidade
+## Security & privacy
 
-App financeiro: leia o [SECURITY.md](SECURITY.md). Resumo: cada pessoa hospeda a
-própria instância; todas as tabelas têm RLS; `service_role` e segredos da Pluggy
-ficam só nas Edge Functions.
+This is a finance app — read [SECURITY.md](SECURITY.md). In short: everyone
+hosts their own instance; every table has RLS; the `service_role` key and the
+Pluggy secrets stay in the Edge Functions only.
 
-## Contribuindo
+## Contributing
 
-Veja o [CONTRIBUTING.md](CONTRIBUTING.md) e o [ROADMAP.md](ROADMAP.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [ROADMAP.md](ROADMAP.md).
 
-## Licença
+## License
 
 [MIT](LICENSE)

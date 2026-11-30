@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 
-// Ícone do app gerado por código (sem asset binário no repo). "F" branco
-// bold sobre o azul de destaque do tema neobrutalism. Glyph centralizado e
-// grande, mas dentro da zona segura pra funcionar como maskable no Android.
+// App icon generated in code (no binary asset in the repo). A bold white "C"
+// on the neobrutalism theme's accent blue. Centered, large glyph, but inside
+// the safe zone so it works as a maskable icon on Android.
 export function renderAppIcon(size: number) {
   return new ImageResponse(
     (
@@ -21,7 +21,7 @@ export function renderAppIcon(size: number) {
           letterSpacing: "-0.04em",
         }}
       >
-        F
+        C
       </div>
     ),
     { width: size, height: size }

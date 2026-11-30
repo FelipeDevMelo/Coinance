@@ -8,8 +8,8 @@ import type { MonthPoint } from "@/lib/types";
 import { BRL } from "@/lib/finance";
 import { useColors } from "@/lib/useColors";
 
-// Fluxo de caixa: mês realizado + projeção das fixas.
-// Mês futuro usa cor mais clara (hachura semântica de "projeção").
+// Cash flow: realized month + forecast from recurring rules.
+// Future months use a lighter color (semantic "forecast" hatching).
 export default function CashflowChart({ data }: { data: MonthPoint[] }) {
   const colors = useColors();
   const rows = data.map((d) => ({ ...d, net: d.realized + d.projected }));
@@ -19,20 +19,20 @@ export default function CashflowChart({ data }: { data: MonthPoint[] }) {
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-            Fluxo de caixa projetado
+            Projected cash flow
           </h2>
           <p className="ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-            Saldo de cada mês (entradas − saídas) · não é acumulado
+            Net of each month (income − expenses) · not cumulative
           </p>
         </div>
         <div className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-wide text-muted">
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 border-2 border-border-strong" style={{ background: colors["--series-1"] }} />
-            Realizado
+            Realized
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 border-2 border-border-strong opacity-40" style={{ background: colors["--series-1"] }} />
-            Projeção (fixas)
+            Forecast (recurring)
           </span>
         </div>
       </div>
@@ -57,13 +57,13 @@ export default function CashflowChart({ data }: { data: MonthPoint[] }) {
             <ReferenceLine y={0} stroke={colors["--text-muted"]} />
             <Tooltip
               cursor={{ fill: "var(--gridline)", opacity: 0.3 }}
-              formatter={(v: number) => [BRL.format(v), "Saldo do mês"]}
+              formatter={(v: number) => [BRL.format(v), "Month net"]}
               labelFormatter={(l, payload) => {
                 const p =
                   Array.isArray(payload) && payload.length
                     ? (payload[0].payload as MonthPoint)
                     : null;
-                const suffix = p ? (p.isFuture ? " · projeção" : " · realizado") : "";
+                const suffix = p ? (p.isFuture ? " · forecast" : " · realized") : "";
                 return `${l}${suffix}`;
               }}
               contentStyle={{

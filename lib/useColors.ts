@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-// Recharts precisa de hex real (var() não resolve em atributo SVG `fill`).
-// Este hook lê as CSS vars da paleta e re-lê quando o tema (.dark) muda.
+// Recharts needs real hex values (var() doesn't resolve in an SVG `fill` attribute).
+// This hook reads the palette's CSS vars and re-reads them when the theme changes.
 const VARS = [
   "--series-1", "--series-2", "--series-3", "--series-4",
   "--series-5", "--series-6", "--series-7", "--series-8",
@@ -13,7 +13,7 @@ const VARS = [
 
 type Colors = Record<(typeof VARS)[number], string>;
 
-// Seed com os valores dark (tema default) pra evitar primeiro paint sem cor.
+// Seeded with the dark values (default theme) to avoid a first paint without color.
 const SEED: Colors = {
   "--series-1": "#4f83ff", "--series-2": "#ff8a4c", "--series-3": "#33d6a6",
   "--series-4": "#ffd24c", "--series-5": "#ff79b0", "--series-6": "#7c5cff",

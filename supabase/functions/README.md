@@ -1,16 +1,17 @@
 # Edge Functions — Pluggy
 
-Duas funções + o cron formam o pipeline que enche `transactions`:
+Three functions plus the cron form the pipeline that fills `transactions`:
 
-| Função          | Quem chama        | O que faz                                             |
-|-----------------|-------------------|-------------------------------------------------------|
-| `pluggy-connect`| Frontend (usuário)| Connect token p/ o widget + registra contas do banco  |
-| `pluggy-sync`   | pg_cron (2x/dia)  | Puxa o extrato de cada conta → upsert em transactions  |
+| Function         | Called by          | What it does                                              |
+|------------------|--------------------|-----------------------------------------------------------|
+| `pluggy-connect` | Frontend (user)    | Connect token for the widget + registers the bank accounts |
+| `pluggy-sync`    | pg_cron (2x/day)   | Pulls every account's statement → upsert into transactions |
+| `pluggy-sync-me` | Frontend (user)    | Same, on demand, only for the signed-in user ("Sync now")  |
 
-## Segredos (uma vez)
+## Secrets (once)
 
-`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já são injetados pelo Supabase.
-Só faltam os do Pluggy (pegue em https://dashboard.pluggy.ai):
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already injected by Supabase.
+Only the Pluggy ones are missing (get them at https://dashboard.pluggy.ai):
 
 ```bash
 supabase secrets set PLUGGY_CLIENT_ID=xxxx PLUGGY_CLIENT_SECRET=yyyy
@@ -19,26 +20,27 @@ supabase secrets set PLUGGY_CLIENT_ID=xxxx PLUGGY_CLIENT_SECRET=yyyy
 ## Deploy
 
 ```bash
-# sync é disparada pelo cron com a service key no header → dispensa verify_jwt
+# sync is triggered by the cron with the service key in the header → no verify_jwt
 supabase functions deploy pluggy-sync --no-verify-jwt
 
-# connect é chamada pelo frontend com o JWT do usuário → mantém verify_jwt
+# connect and sync-me are called by the frontend with the user's JWT → keep verify_jwt
 supabase functions deploy pluggy-connect
+supabase functions deploy pluggy-sync-me
 ```
 
-## Agendamento
+## Scheduling
 
-Rode `migrations/0003_cron.sql`. Antes, guarde a URL e a service key no Vault
-(o próprio arquivo tem o comando `vault.create_secret` comentado no topo).
+Run `migrations/0003_cron.sql`. First, store the URL and the service key in the
+Vault (the file itself has the `vault.create_secret` command commented at the top).
 
-## Fluxo completo
+## Full flow
 
-1. Frontend abre o widget com o token de `GET pluggy-connect`.
-2. Usuário conecta o banco no widget → recebe um `itemId`.
-3. Frontend faz `POST pluggy-connect { itemId }` → contas gravadas.
-4. `pluggy-sync` roda 2x/dia (ou manual) → transações aparecem no app.
+1. The frontend opens the widget with the token from `GET pluggy-connect`.
+2. The user connects their bank in the widget → gets an `itemId`.
+3. The frontend does `POST pluggy-connect { itemId }` → accounts saved.
+4. `pluggy-sync` runs twice a day (or manually) → transactions show up in the app.
 
-## Rodar o sync na mão (teste)
+## Run the sync by hand (testing)
 
 ```bash
 curl -X POST 'https://<PROJECT_REF>.supabase.co/functions/v1/pluggy-sync' \
@@ -47,5 +49,5 @@ curl -X POST 'https://<PROJECT_REF>.supabase.co/functions/v1/pluggy-sync' \
 
 ## Sandbox
 
-No Pluggy Sandbox dá pra criar um item fake (banco de teste) e validar o
-pipeline inteiro sem conta bancária real.
+In the Pluggy Sandbox you can create a fake item (test bank) and validate the
+whole pipeline without a real bank account.

@@ -1,4 +1,4 @@
-// Headers CORS pra o frontend (localhost / domínio do app) chamar a função.
+// CORS headers so the frontend (localhost / app domain) can call the function.
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":

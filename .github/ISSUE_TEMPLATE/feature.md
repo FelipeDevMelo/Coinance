@@ -1,9 +1,9 @@
 ---
-name: Ideia / funcionalidade
-about: Sugira algo novo
+name: Idea / feature
+about: Suggest something new
 labels: enhancement
 ---
 
-**Problema que isso resolve**
+**Problem this solves**
 
-**Proposta**
+**Proposal**

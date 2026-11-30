@@ -1,5 +1,5 @@
-// pluggy-sync-me — sync SOB DEMANDA do próprio usuário (botão "sincronizar
-// agora" no app). Autentica pelo JWT do usuário e sincroniza só as contas dele.
+// pluggy-sync-me — ON-DEMAND sync for the signed-in user ("Sync now" button
+// in the app). Authenticates with the user's JWT and syncs only their accounts.
 //
 // Deploy: supabase functions deploy pluggy-sync-me
 
@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "sem autenticação" }, 401);
+    if (!authHeader) return json({ error: "missing authentication" }, 401);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     const { data: userData, error: uErr } = await supabase.auth.getUser(
       authHeader.replace("Bearer ", "")
     );
-    if (uErr || !userData.user) return json({ error: "usuário inválido" }, 401);
+    if (uErr || !userData.user) return json({ error: "invalid user" }, 401);
     const userId = userData.user.id;
 
     const apiKey = await pluggyAuth(

@@ -1,18 +1,17 @@
-// Modelo de dados espelhando o schema futuro do Supabase.
-// Enquanto o backend não existe, lib/mock.ts preenche esses tipos.
+// Data model mirroring the Supabase schema.
 
 export type TxType = "expense" | "income";
 
 export interface Account {
   id: string;
-  name: string; // ex.: "Nubank"
+  name: string; // e.g. "Nubank"
   institution: string;
 }
 
 export interface Category {
   id: string;
-  name: string; // ex.: "Moradia"
-  seriesVar: string; // CSS var da paleta validada, ex.: "--series-1"
+  name: string; // e.g. "Housing"
+  seriesVar: string; // CSS var from the validated palette, e.g. "--series-1"
 }
 
 export interface Transaction {
@@ -20,24 +19,24 @@ export interface Transaction {
   accountId: string;
   date: string; // ISO "YYYY-MM-DD"
   description: string;
-  amount: number; // sempre positivo; o sinal vem de `type`
+  amount: number; // always positive; the sign comes from `type`
   type: TxType;
   categoryId: string;
-  isTransfer: boolean; // transferência interna → fora dos totais/gráficos
+  isTransfer: boolean; // internal transfer → excluded from totals/charts
 }
 
-// Regra de recorrência = despesa/receita FIXA. É daqui que sai a projeção.
+// Recurring rule = fixed monthly income/expense. The forecast is built from these.
 export interface RecurringRule {
   id: string;
   description: string;
   amount: number;
   type: TxType;
-  dayOfMonth: number; // dia em que cai todo mês
+  dayOfMonth: number; // day of the month it falls on
   categoryId: string;
-  goalId: string | null; // meta que essa fixa alimenta ao ser marcada paga
+  goalId: string | null; // goal this rule feeds when marked as paid
 }
 
-// Campos editáveis de uma fixa (form de criar/editar).
+// Editable fields of a recurring rule (create/edit form).
 export interface RecurringRuleInput {
   description: string;
   amount: number;
@@ -47,14 +46,14 @@ export interface RecurringRuleInput {
   goalId: string | null;
 }
 
-// Parcelamento (compra no cartão em Nx). Finito: entra na projeção só
-// enquanto faltam parcelas.
+// Installment plan (card purchase split in N payments). Finite: it only
+// enters the forecast while payments remain.
 export interface Installment {
   id: string;
   description: string;
-  amount: number; // valor de CADA parcela
-  installments: number; // nº total de parcelas
-  startMonth: string; // "YYYY-MM-01" — mês da 1ª parcela
+  amount: number; // amount of EACH payment
+  installments: number; // total number of payments
+  startMonth: string; // "YYYY-MM-01" — month of the first payment
   categoryId: string | null;
 }
 
@@ -66,14 +65,14 @@ export interface InstallmentInput {
   categoryId: string | null;
 }
 
-// Orçamento mensal de uma categoria.
+// Monthly budget for a category.
 export interface Budget {
   id: string;
   categoryId: string;
   monthlyLimit: number;
 }
 
-// Meta financeira (ex.: reserva de emergência).
+// Savings goal (e.g. emergency fund).
 export interface Goal {
   id: string;
   name: string;
@@ -81,14 +80,14 @@ export interface Goal {
   current: number;
 }
 
-// Regra de categorização: descrição contém `matchText` → categoria.
+// Categorization rule: description contains `matchText` → category.
 export interface CategoryRule {
   id: string;
   matchText: string;
   categoryId: string;
 }
 
-// Formatos agregados que as telas consomem
+// Aggregated shapes consumed by the screens
 export interface CategorySlice {
   categoryId: string;
   name: string;
@@ -99,7 +98,7 @@ export interface CategorySlice {
 export interface MonthPoint {
   month: string; // "2026-03"
   label: string; // "Mar"
-  realized: number; // fluxo já realizado no mês
-  projected: number; // projeção das fixas (meses futuros)
+  realized: number; // cash flow already realized this month
+  projected: number; // forecast from recurring rules (future months)
   isFuture: boolean;
 }

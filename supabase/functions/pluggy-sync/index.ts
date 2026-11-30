@@ -1,6 +1,6 @@
-// pluggy-sync — Edge Function AGENDADA (pg_cron 2x/dia).
-// Sincroniza TODAS as contas de TODOS os usuários. Protegida por header:
-// só quem tem a service key (o cron) dispara.
+// pluggy-sync — SCHEDULED Edge Function (pg_cron, twice a day).
+// Syncs ALL accounts of ALL users. Protected by a header:
+// only whoever holds the service key (the cron) can trigger it.
 //
 // Deploy: supabase functions deploy pluggy-sync --no-verify-jwt
 
@@ -11,7 +11,7 @@ import { syncAccounts } from "../_shared/sync.ts";
 Deno.serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   if (req.headers.get("Authorization") !== `Bearer ${serviceKey}`) {
-    return json({ error: "não autorizado" }, 401);
+    return json({ error: "unauthorized" }, 401);
   }
 
   try {

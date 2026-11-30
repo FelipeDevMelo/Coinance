@@ -1,7 +1,8 @@
 -- ============================================================
--- 0005_installments.sql  —  Parcelamentos (compras no cartão em Nx)
--- Diferente de fixa: tem começo e FIM (N parcelas). Entra na projeção
--- só nos meses que ainda faltam. "Pago" é por competência, igual às fixas.
+-- 0005_installments.sql  —  Installment plans (card purchases split in N payments)
+-- Unlike a recurring bill, it has a start and an END (N payments). It enters
+-- the forecast only for the remaining months. "Paid" is per competence month,
+-- same as recurring bills.
 -- ============================================================
 
 create table if not exists installments (
@@ -9,9 +10,9 @@ create table if not exists installments (
   user_id            uuid not null default auth.uid() references auth.users(id) on delete cascade,
   category_id        uuid references categories(id) on delete set null,
   description        text not null,
-  installment_amount numeric(12,2) not null check (installment_amount > 0), -- valor de CADA parcela
-  installments       smallint not null check (installments between 1 and 360), -- nº de parcelas
-  start_month        date not null,   -- 1º dia do mês da 1ª parcela (YYYY-MM-01)
+  installment_amount numeric(12,2) not null check (installment_amount > 0), -- amount of EACH payment
+  installments       smallint not null check (installments between 1 and 360), -- number of payments
+  start_month        date not null,   -- first day of the month of the first payment (YYYY-MM-01)
   created_at         timestamptz not null default now()
 );
 
@@ -24,7 +25,7 @@ create policy own_rows on installments
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
--- Pagamento de uma parcela num mês (mesmo modelo de recurring_payments).
+-- Payment of an installment in a month (same model as recurring_payments).
 create table if not exists installment_payments (
   id                uuid primary key default gen_random_uuid(),
   user_id           uuid not null default auth.uid() references auth.users(id) on delete cascade,

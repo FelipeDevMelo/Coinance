@@ -1,6 +1,6 @@
-// Tema (dark é o default; `.light` é a variante). Centraliza a troca da classe
-// e a cor da barra de status (meta theme-color) — assim o chrome do navegador/
-// PWA acompanha o tema em vez de ficar sempre escuro.
+// Theme (dark is the default; `.light` is the variant). Centralizes the class
+// switch and the status bar color (meta theme-color) — so the browser/PWA
+// chrome follows the theme instead of always staying dark.
 
 const PLANE_DARK = "#0a0a0b";
 const PLANE_LIGHT = "#f2efe6";
@@ -17,7 +17,7 @@ export function applyTheme(light: boolean) {
   meta.setAttribute("content", light ? PLANE_LIGHT : PLANE_DARK);
 }
 
-// Lê a preferência salva, aplica e devolve se está no claro.
+// Reads the saved preference, applies it and returns whether it is light.
 export function initTheme(): boolean {
   const light = localStorage.getItem("theme") === "light";
   applyTheme(light);

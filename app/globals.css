@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────
-   NEOBRUTALISM — tons escuros de azul-acinzentado + preto.
-   Bordas grossas, sombras hard-offset (sem blur), cantos retos,
-   tipografia pesada. Roles via CSS vars; dark é o default.
+   NEOBRUTALISM — dark blue-gray tones + black.
+   Thick borders, hard-offset shadows (no blur), square corners,
+   heavy typography. Roles via CSS vars; dark is the default.
    ───────────────────────────────────────────────────────────── */
 :root {
-  /* Base: cinza e preto neutros. Azul entra SÓ no acento. */
-  --plane: #0a0a0b; /* fundo da página — preto neutro */
-  --surface-1: #18181b; /* cards — cinza bem escuro */
-  --surface-2: #27272a; /* elevação / hover */
-  --text-primary: #fafafa; /* branco */
-  --text-secondary: #a1a1aa; /* cinza claro */
-  --text-muted: #71717a; /* cinza médio */
-  --border: #52525b; /* borda base — cinza que pula no preto */
-  --border-strong: #a1a1aa; /* borda que grita (interativos) */
-  /* sombra hard-offset: cinza + claro que o plane, senão some no preto */
+  /* Base: neutral grays and black. Blue only appears in the accent. */
+  --plane: #0a0a0b; /* page background — neutral black */
+  --surface-1: #18181b; /* cards — very dark gray */
+  --surface-2: #27272a; /* elevation / hover */
+  --text-primary: #fafafa; /* white */
+  --text-secondary: #a1a1aa; /* light gray */
+  --text-muted: #71717a; /* medium gray */
+  --border: #52525b; /* base border — gray that pops on black */
+  --border-strong: #a1a1aa; /* loud border (interactive elements) */
+  /* hard-offset shadow: gray, lighter than the plane, or it vanishes on black */
   --shadow: #52525b;
   --gridline: #27272a;
-  --dot: rgba(255, 255, 255, 0.055); /* grid pontilhado do fundo */
+  --dot: rgba(255, 255, 255, 0.055); /* dotted background grid */
 
-  --accent: #2f4fc4; /* azul royal — ÚNICO destaque colorido da UI */
-  --accent-ink: #fafafa; /* texto branco sobre o acento */
+  --accent: #2f4fc4; /* royal blue — the ONLY colored highlight in the UI */
+  --accent-ink: #fafafa; /* white text on the accent */
 
-  /* categóricas — identidade por entidade, ordem fixa */
+  /* categorical — identity per entity, fixed order */
   --series-1: #2f4fc4; /* blue */
   --series-2: #ff8a4c; /* orange */
   --series-3: #33d6a6; /* aqua */
@@ -35,11 +35,11 @@
   --series-7: #4fd0ff; /* cyan */
   --series-8: #ff5c5c; /* red */
 
-  --good: #33d67f; /* receita / positivo */
-  --critical: #ff5c5c; /* estouro / negativo */
+  --good: #33d67f; /* income / positive */
+  --critical: #ff5c5c; /* over budget / negative */
 }
 
-/* Variante clara brutalista (papel) — opcional via toggle (.light) */
+/* Light brutalist variant (paper) — optional via toggle (.light) */
 .light {
   --plane: #f2efe6;
   --surface-1: #fffdf7;
@@ -82,12 +82,12 @@ body {
 }
 
 body {
-  /* comportamento de app: sem "puxar pra atualizar" acidental, sem overflow lateral */
+  /* app-like behavior: no accidental pull-to-refresh, no horizontal overflow */
   overscroll-behavior-y: none;
   overflow-x: hidden;
 }
 
-/* Sem realce azul de toque; sem delay de 300ms em toques */
+/* No blue tap highlight; no 300ms tap delay */
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -99,20 +99,20 @@ label {
   touch-action: manipulation;
 }
 
-/* Grid pontilhado — adorno de fundo característico do neobrutalismo.
-   Sem background-attachment: fixed (trava/pisca no scroll do iOS Safari). */
+/* Dotted grid — background decoration typical of neobrutalism.
+   No background-attachment: fixed (it stutters/flickers on iOS Safari scroll). */
 body {
   background-image: radial-gradient(var(--dot) 1.5px, transparent 1.6px);
   background-size: 22px 22px;
 }
 
-/* tabular-nums só onde números precisam alinhar */
+/* tabular-nums only where numbers need to align */
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
 @layer components {
-  /* Card brutalista: borda grossa + sombra dura deslocada, cantos retos */
+  /* Brutalist card: thick border + hard offset shadow, square corners */
   .nb-card {
     background: var(--surface-1);
     border: 2px solid var(--border);
@@ -120,7 +120,7 @@ body {
     box-shadow: 6px 6px 0 0 var(--shadow);
   }
 
-  /* Botão brutalista: press físico (a sombra “colapsa” no active) */
+  /* Brutalist button: physical press (the shadow “collapses” on active) */
   .nb-btn {
     display: inline-flex;
     align-items: center;
@@ -157,7 +157,7 @@ body {
     color: var(--text-primary);
   }
 
-  /* Input brutalista */
+  /* Brutalist input */
   .nb-input {
     background: var(--surface-2);
     border: 2px solid var(--border);
@@ -170,7 +170,7 @@ body {
     box-shadow: 3px 3px 0 0 var(--shadow);
   }
 
-  /* Chip / etiqueta */
+  /* Chip / label */
   .nb-chip {
     border: 2px solid var(--border);
     border-radius: 0;
@@ -179,9 +179,9 @@ body {
     letter-spacing: 0.05em;
   }
 
-  /* ── ADORNOS ─────────────────────────────────────────────── */
+  /* ── DECORATIONS ─────────────────────────────────────────────── */
 
-  /* Hover-pop: card ganha vida (sobe + sombra cresce) */
+  /* Hover pop: the card comes alive (rises + shadow grows) */
   .nb-pop {
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
@@ -190,7 +190,7 @@ body {
     box-shadow: 10px 10px 0 0 var(--shadow);
   }
 
-  /* Sticker rotacionado — etiqueta “colada torta” */
+  /* Rotated sticker — a label “stuck on crooked” */
   .nb-sticker {
     display: inline-block;
     transform: rotate(-2.5deg);
@@ -201,7 +201,7 @@ body {
     transform: rotate(2.5deg);
   }
 
-  /* Marcador geométrico — quadradinho de acento antes do título */
+  /* Geometric marker — small accent square before the title */
   .nb-mark {
     display: inline-flex;
     align-items: center;
@@ -217,7 +217,7 @@ body {
     box-shadow: 2px 2px 0 0 var(--shadow);
   }
 
-  /* Tag de canto — etiqueta decorativa no topo do card */
+  /* Corner tag — decorative label on top of the card */
   .nb-corner {
     position: relative;
   }
@@ -232,14 +232,14 @@ body {
     border: 2px solid var(--border-strong);
   }
 
-  /* Scroll horizontal pra tabelas largas dentro de um card (mobile) */
+  /* Horizontal scroll for wide tables inside a card (mobile) */
   .nb-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* Em telas de toque o hover-pop "gruda" — neutraliza fora de dispositivos com mouse */
+/* On touch screens the hover pop "sticks" — neutralize it outside mouse devices */
 @media (hover: none) {
   .nb-pop:hover {
     transform: none;

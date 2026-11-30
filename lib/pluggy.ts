@@ -1,14 +1,14 @@
 import { supabase } from "./supabase";
 
-// Chamadas à Edge Function pluggy-connect. functions.invoke já anexa o
-// access token da sessão como Authorization → o backend resolve o user_id.
+// Calls to the pluggy-connect Edge Function. functions.invoke already attaches
+// the session access token as Authorization → the backend resolves the user_id.
 
 function client() {
-  if (!supabase) throw new Error("Supabase não configurado.");
+  if (!supabase) throw new Error("Supabase is not configured.");
   return supabase;
 }
 
-/** Token efêmero pra abrir o widget Pluggy Connect. */
+/** Short-lived token to open the Pluggy Connect widget. */
 export async function getConnectToken(): Promise<string> {
   const { data, error } = await client().functions.invoke("pluggy-connect", {
     method: "GET",
@@ -17,7 +17,7 @@ export async function getConnectToken(): Promise<string> {
   return data.connectToken as string;
 }
 
-/** Registra as contas do item conectado. Retorna quantas contas entraram. */
+/** Registers the connected item's accounts. Returns how many accounts were added. */
 export async function registerItem(itemId: string): Promise<number> {
   const { data, error } = await client().functions.invoke("pluggy-connect", {
     method: "POST",
@@ -27,17 +27,17 @@ export async function registerItem(itemId: string): Promise<number> {
   return (data.accounts as number) ?? 0;
 }
 
-/** Dispara o sync do próprio usuário na hora. Retorna quantas transações vieram. */
+/** Triggers the signed-in user's sync right now. Returns how many transactions came in. */
 export async function syncNow(): Promise<number> {
   const { data, error } = await client().functions.invoke("pluggy-sync-me", {
     method: "POST",
   });
   if (error) throw await friendly(error);
-  if (!data.ok) throw new Error(data.error ?? "Falha no sync.");
+  if (!data.ok) throw new Error(data.error ?? "Sync failed.");
   return (data.upserted as number) ?? 0;
 }
 
-// FunctionsHttpError carrega a Response em .context — extrai a mensagem do corpo.
+// FunctionsHttpError carries the Response in .context — extract the message from the body.
 async function friendly(error: unknown): Promise<Error> {
   const e = error as { context?: Response; message?: string };
   if (e?.context && typeof e.context.json === "function") {
@@ -45,7 +45,7 @@ async function friendly(error: unknown): Promise<Error> {
       const body = await e.context.json();
       if (body?.error) return new Error(body.error);
     } catch {
-      /* corpo não-JSON, ignora */
+      /* non-JSON body, ignore */
     }
   }
   return error instanceof Error ? error : new Error(String(error));

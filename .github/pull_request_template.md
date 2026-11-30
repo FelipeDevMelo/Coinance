@@ -1,6 +1,6 @@
-## O que muda e por quê
+## What changes and why
 
 ## Checklist
-- [ ] `npx tsc --noEmit` e `npm run build` passam
-- [ ] Mudança de banco = nova migration, com RLS
-- [ ] Sem dados reais nem segredos
+- [ ] `npx tsc --noEmit` and `npm run build` pass
+- [ ] Database change = new migration, with RLS
+- [ ] No real data or secrets

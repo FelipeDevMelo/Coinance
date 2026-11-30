@@ -1,40 +1,48 @@
-# Schema do Supabase
+# Supabase schema
 
-## Ordem de execução (SQL Editor do Supabase Cloud)
+## Run order (Supabase Cloud SQL Editor)
 
-1. `migrations/0001_schema.sql` — tabelas + RLS
-2. `migrations/0002_views.sql` — views `v_gastos_por_categoria` e `v_projecao_fixas`
-3. **Fazer o 1º login no app** (Supabase Auth cria o usuário)
-4. `seed.sql` — categorias + fixas do seu CSV
+See [DEPLOY.md](../DEPLOY.md) for the full walkthrough. In short:
 
-## Estrutura
+1. `migrations/0001_schema.sql` — tables + RLS
+2. `migrations/0002_views.sql` — views `v_spending_by_category` and `v_recurring_projection`
+3. `migrations/0004` … `0009` — payments, installments, budgets/goals/rules, transfers
+4. **Sign in to the app once** (Supabase Auth creates the user)
+5. `seed.sql` — sample categories + recurring rules (fictional values)
+6. `migrations/0003_cron.sql` — last, after the Edge Functions and the Vault are set up
 
-| Tabela            | Papel                                                        |
-|-------------------|-------------------------------------------------------------|
-| `accounts`        | Contas conectadas via Pluggy (Nubank, Inter, BB…)           |
-| `categories`      | Categorias + cor da paleta; `pluggy_category` p/ auto-mapear |
-| `transactions`    | Extrato realizado; `pluggy_transaction_id` único → upsert    |
-| `recurring_rules` | Fixas manuais → base da projeção                            |
+## Structure
 
-## Views (já no formato do frontend)
+| Table                  | Role                                                          |
+|------------------------|---------------------------------------------------------------|
+| `accounts`             | Accounts connected through Pluggy (Nubank, Inter, BB…)         |
+| `categories`           | Categories + palette color; `pluggy_category` for auto-mapping |
+| `transactions`         | Realized statement; unique `pluggy_transaction_id` → upsert    |
+| `recurring_rules`      | Manual recurring bills → basis of the forecast                 |
+| `recurring_payments`   | "Paid this month" state per recurring rule                     |
+| `installments`         | Card installment plans (+ `installment_payments`)              |
+| `budgets` / `goals`    | Monthly cap per category / savings goals                       |
+| `category_rules`       | "Description contains X → category Y"                          |
 
-As colunas usam camelCase (`categoryId`, `seriesVar`, `isFuture`) pra bater 1:1
-com `CategorySlice` e `MonthPoint` em `lib/types.ts`. No frontend, é só:
+## Views (already in the frontend's shape)
+
+Columns use camelCase (`categoryId`, `seriesVar`, `isFuture`) to match
+`CategorySlice` and `MonthPoint` in `lib/types.ts` 1:1. In the frontend:
 
 ```ts
-const { data } = await supabase!.from("v_gastos_por_categoria").select("*");
-// data já é CategorySlice[]
+const { data } = await supabase!.from("v_spending_by_category").select("*");
+// data is already CategorySlice[]
 ```
 
-- **`v_gastos_por_categoria`** → despesas do mês corrente por categoria (donut)
-- **`v_projecao_fixas`** → mês atual realizado + 6 meses de projeção das fixas
+- **`v_spending_by_category`** → current-month expenses per category (donut)
+- **`v_recurring_projection`** → current month realized + 6 months of forecast from recurring rules
 
-## Segurança
+## Security
 
-RLS está **ligado** em todas as tabelas: cada usuário só enxerga as próprias
-linhas. Como a `anon key` fica exposta no browser, isso não é opcional — é o que
-protege seus dados bancários. As views usam `security_invoker = on`, então o RLS
-continua valendo através delas.
+RLS is **on** for every table: each user only sees their own rows. Since the
+`anon key` is exposed in the browser, this is not optional — it is what protects
+your banking data. The views use `security_invoker = on`, so RLS still applies
+through them.
 
-- **Frontend (anon key):** lê, autenticado via Supabase Auth.
-- **Edge Function de sync (service_role):** escreve; ignora RLS por design.
+- **Frontend (anon key):** reads, authenticated via Supabase Auth.
+- **Sync Edge Functions (service_role):** write; they bypass RLS by design.

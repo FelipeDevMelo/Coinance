@@ -1,8 +1,8 @@
 -- ============================================================
--- 0008_transfers.sql  —  Transferências internas
--- Marcar uma transação como "transferência" (pagar fatura, mandar
--- pra reserva, mover entre contas próprias) → ela NÃO conta como
--- receita/despesa nem entra no donut/tendência. Evita o double-count.
+-- 0008_transfers.sql  —  Internal transfers
+-- Marking a transaction as a "transfer" (paying a card bill, moving money
+-- to savings, moving between your own accounts) → it does NOT count as
+-- income/expense nor enter the donut/trend. Avoids double-counting.
 -- ============================================================
 
 alter table transactions
@@ -10,8 +10,8 @@ alter table transactions
 
 create index if not exists idx_tx_transfer on transactions (user_id, is_transfer);
 
--- ---------- recriar v_gastos_por_categoria (exclui transferências) ----------
-create or replace view v_gastos_por_categoria
+-- ---------- recreate v_spending_by_category (excludes transfers) ----------
+create or replace view v_spending_by_category
 with (security_invoker = on) as
 select
   c.id                          as "categoryId",
@@ -28,8 +28,8 @@ group by c.id, c.name, c.series_var
 having coalesce(sum(t.amount), 0) > 0
 order by "total" desc;
 
--- ---------- recriar v_projecao_fixas (realizado exclui transferências) ----------
-create or replace view v_projecao_fixas
+-- ---------- recreate v_recurring_projection (realized excludes transfers) ----------
+create or replace view v_recurring_projection
 with (security_invoker = on) as
 with base as (
   select date_trunc('month', now())::date as base_month
@@ -50,8 +50,8 @@ months as (
 )
 select
   to_char(b.base_month + (m.i || ' month')::interval, 'YYYY-MM')            as "month",
-  (array['Jan','Fev','Mar','Abr','Mai','Jun',
-         'Jul','Ago','Set','Out','Nov','Dez'])[
+  (array['Jan','Feb','Mar','Apr','May','Jun',
+         'Jul','Aug','Sep','Oct','Nov','Dec'])[
      extract(month from b.base_month + (m.i || ' month')::interval)::int]   as "label",
   (case when m.i = 0 then r.net else 0 end)::numeric(12,2)                  as "realized",
   (case when m.i = 0 then 0 else f.net end)::numeric(12,2)                  as "projected",

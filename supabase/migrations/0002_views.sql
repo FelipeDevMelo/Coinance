@@ -1,15 +1,15 @@
 -- ============================================================
--- 0002_views.sql  —  Views agregadas que as telas consomem
--- security_invoker = on  →  a view roda com as permissões de
--- quem consulta, então o RLS das tabelas continua valendo.
--- Colunas nomeadas em camelCase (entre aspas) p/ casar 1:1 com
--- CategorySlice e MonthPoint em lib/types.ts.
+-- 0002_views.sql  —  Aggregated views consumed by the screens
+-- security_invoker = on  →  the view runs with the caller's
+-- permissions, so table RLS still applies.
+-- Columns are camelCase (quoted) to match CategorySlice and
+-- MonthPoint in lib/types.ts 1:1.
 -- ============================================================
 
--- ---------- v_gastos_por_categoria ----------
--- Soma de DESPESAS do mês corrente, por categoria. Alimenta o
--- donut "onde gasto". Mesma lógica de spendingByCategory().
-create or replace view v_gastos_por_categoria
+-- ---------- v_spending_by_category ----------
+-- Sum of EXPENSES for the current month, per category. Feeds the
+-- "where my money goes" donut. Same logic as spendingByCategory().
+create or replace view v_spending_by_category
 with (security_invoker = on) as
 select
   c.id                          as "categoryId",
@@ -25,21 +25,21 @@ group by c.id, c.name, c.series_var
 having coalesce(sum(t.amount), 0) > 0
 order by "total" desc;
 
--- ---------- v_projecao_fixas ----------
--- Fluxo de caixa: mês atual (realizado das transações) + 6 meses
--- à frente projetados só com as fixas ativas. A projeção é virtual,
--- não grava transação futura. Mesma lógica de cashflowProjection().
-create or replace view v_projecao_fixas
+-- ---------- v_recurring_projection ----------
+-- Cash flow: current month (realized from transactions) + 6 months
+-- ahead projected from active recurring rules only. The projection is
+-- virtual — no future transaction is stored. Same logic as cashflowProjection().
+create or replace view v_recurring_projection
 with (security_invoker = on) as
 with base as (
   select date_trunc('month', now())::date as base_month
 ),
-realized as (  -- saldo líquido já realizado no mês corrente
+realized as (  -- net amount already realized this month
   select coalesce(sum(case when t.type = 'income' then t.amount else -t.amount end), 0) as net
   from transactions t, base b
   where date_trunc('month', t.date) = b.base_month
 ),
-fixed as (     -- saldo líquido mensal das fixas ativas
+fixed as (     -- monthly net of active recurring rules
   select coalesce(sum(case when r.type = 'income' then r.amount else -r.amount end), 0) as net
   from recurring_rules r
   where r.active
@@ -49,8 +49,8 @@ months as (
 )
 select
   to_char(b.base_month + (m.i || ' month')::interval, 'YYYY-MM')            as "month",
-  (array['Jan','Fev','Mar','Abr','Mai','Jun',
-         'Jul','Ago','Set','Out','Nov','Dez'])[
+  (array['Jan','Feb','Mar','Apr','May','Jun',
+         'Jul','Aug','Sep','Oct','Nov','Dec'])[
      extract(month from b.base_month + (m.i || ' month')::interval)::int]   as "label",
   (case when m.i = 0 then r.net else 0 end)::numeric(12,2)                  as "realized",
   (case when m.i = 0 then 0 else f.net end)::numeric(12,2)                  as "projected",

@@ -1,10 +1,10 @@
 import { renderAppIcon } from "@/lib/renderAppIcon";
 
-// Runtime edge: o next/og carrega a fonte embutida (evita erro de file URL
-// no prerender Node, que quebra no Windows).
+// Edge runtime: next/og loads the bundled font (avoids a file URL error
+// in the Node prerender, which breaks on Windows).
 export const runtime = "edge";
 
-// Ícone 192x192 referenciado pelo manifest.
+// 192x192 icon referenced by the manifest.
 export function GET() {
   return renderAppIcon(192);
 }

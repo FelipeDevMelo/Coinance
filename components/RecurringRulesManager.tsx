@@ -5,11 +5,9 @@ import { createRule, updateRule, deleteRule, setPaid } from "@/lib/data";
 import { fixedMonthlyLoad, BRL } from "@/lib/finance";
 import type { RecurringRule, Category, Goal, TxType } from "@/lib/types";
 
-// Aceita "70", "70,50" e "1.234,56" (vírgula = decimal). Dot decimal também.
+// Accepts "70", "70.50" and "1,234.56" (comma = thousands separator).
 function parseAmount(s: string): number {
-  let v = s.trim();
-  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-  return parseFloat(v);
+  return parseFloat(s.trim().replace(/,/g, ""));
 }
 
 type FormState = {
@@ -83,9 +81,9 @@ export default function RecurringRulesManager({
     e.preventDefault();
     const amount = parseAmount(form.amount);
     const day = parseInt(form.day, 10);
-    if (!form.description.trim()) return setErr("Descrição é obrigatória.");
-    if (!(amount > 0)) return setErr("Valor tem que ser maior que zero.");
-    if (!(day >= 1 && day <= 31)) return setErr("Dia tem que ser entre 1 e 31.");
+    if (!form.description.trim()) return setErr("Description is required.");
+    if (!(amount > 0)) return setErr("Amount must be greater than zero.");
+    if (!(day >= 1 && day <= 31)) return setErr("Day must be between 1 and 31.");
 
     setBusy(true);
     setErr(null);
@@ -110,7 +108,7 @@ export default function RecurringRulesManager({
   }
 
   async function remove(r: RecurringRule) {
-    if (!window.confirm(`Remover a fixa "${r.description}"?`)) return;
+    if (!window.confirm(`Delete the recurring rule "${r.description}"?`)) return;
     setBusy(true);
     try {
       await deleteRule(r.id);
@@ -138,22 +136,22 @@ export default function RecurringRulesManager({
     <section className="nb-card p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-          Regras fixas
+          Recurring rules
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            saldo fixo:{" "}
-            <span className="tnum text-ink">{BRL.format(fixed.net)}</span> /mês
+            fixed net:{" "}
+            <span className="tnum text-ink">{BRL.format(fixed.net)}</span> /month
           </span>
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            {paidCount}/{rules.length} pagas · {competenceLabel}
+            {paidCount}/{rules.length} paid · {competenceLabel}
           </span>
           <button
             onClick={openAdd}
             disabled={busy}
             className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
           >
-            + Nova fixa
+            + New rule
           </button>
         </div>
       </div>
@@ -173,7 +171,7 @@ export default function RecurringRulesManager({
             autoFocus
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Descrição"
+            placeholder="Description"
             className="nb-input col-span-2 px-3 py-2 text-sm"
           />
           <select
@@ -183,15 +181,15 @@ export default function RecurringRulesManager({
             }
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="expense">Despesa</option>
-            <option value="income">Receita</option>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
           </select>
           <select
             value={form.categoryId}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">— categoria —</option>
+            <option value="">— category —</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -202,32 +200,32 @@ export default function RecurringRulesManager({
             value={form.day}
             onChange={(e) => setForm({ ...form, day: e.target.value })}
             inputMode="numeric"
-            placeholder="Dia"
+            placeholder="Day"
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             inputMode="decimal"
-            placeholder="Valor"
+            placeholder="Amount"
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <label className="col-span-2 flex items-center gap-2 md:col-span-6">
             <span className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              Alimenta a meta
+              Feeds goal
             </span>
             <select
               value={form.goalId}
               onChange={(e) => setForm({ ...form, goalId: e.target.value })}
               className="nb-input px-2 py-2 text-sm"
             >
-              <option value="">— nenhuma —</option>
+              <option value="">— none —</option>
               {goals.map((g) => (
                 <option key={g.id} value={g.id}>{g.name}</option>
               ))}
             </select>
             <span className="text-[10px] text-muted">
-              (ao marcar pago, o valor vai pra meta)
+              (when marked as paid, the amount goes to the goal)
             </span>
           </label>
           <div className="col-span-2 flex gap-2 md:col-span-6">
@@ -236,7 +234,7 @@ export default function RecurringRulesManager({
               disabled={busy}
               className="nb-btn nb-btn-primary px-4 py-2 text-xs"
             >
-              {busy ? "Salvando…" : editingId ? "Salvar" : "Adicionar"}
+              {busy ? "Saving…" : editingId ? "Save" : "Add"}
             </button>
             <button
               type="button"
@@ -244,7 +242,7 @@ export default function RecurringRulesManager({
               disabled={busy}
               className="nb-btn nb-btn-ghost px-4 py-2 text-xs"
             >
-              Cancelar
+              Cancel
             </button>
           </div>
         </form>
@@ -252,7 +250,7 @@ export default function RecurringRulesManager({
 
       {rules.length === 0 ? (
         <p className="py-6 text-center text-sm font-semibold text-muted">
-          Nenhuma fixa cadastrada. Clique em “+ Nova fixa”.
+          No recurring rules yet. Click “+ New rule”.
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -263,7 +261,7 @@ export default function RecurringRulesManager({
                 key={r.id}
                 className={`border-2 border-hairline p-3.5 ${paid ? "opacity-60" : ""}`}
               >
-                {/* Linha 1: pago + descrição · valor */}
+                {/* Row 1: paid + description · amount */}
                 <div className="flex items-start justify-between gap-3">
                   <label className="flex min-w-0 flex-1 items-start gap-2.5">
                     <input
@@ -272,7 +270,7 @@ export default function RecurringRulesManager({
                       disabled={busy}
                       onChange={(e) => togglePaid(r, e.target.checked)}
                       className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--good)]"
-                      title={paid ? "Marcada como paga" : "Marcar como paga"}
+                      title={paid ? "Marked as paid" : "Mark as paid"}
                     />
                     <span
                       className={`min-w-0 break-words text-sm font-bold text-ink ${
@@ -292,11 +290,11 @@ export default function RecurringRulesManager({
                   </span>
                 </div>
 
-                {/* Linha 2: categoria · dia · meta */}
+                {/* Row 2: category · day · goal */}
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[1.9rem] text-[11px] font-bold uppercase tracking-wide text-muted">
                   <span>{catName(r.categoryId)}</span>
                   <span>·</span>
-                  <span>dia {r.dayOfMonth}</span>
+                  <span>day {r.dayOfMonth}</span>
                   {goalName(r.goalId) && (
                     <span className="nb-chip bg-surface-2 px-1.5 py-0.5 text-[9px] text-accent">
                       → {goalName(r.goalId)}
@@ -304,21 +302,21 @@ export default function RecurringRulesManager({
                   )}
                 </div>
 
-                {/* Linha 3: ações */}
+                {/* Row 3: actions */}
                 <div className="mt-2.5 flex gap-1.5 pl-[1.9rem]">
                   <button
                     onClick={() => openEdit(r)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                   >
-                    Editar
+                    Edit
                   </button>
                   <button
                     onClick={() => remove(r)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                   >
-                    Remover
+                    Delete
                   </button>
                 </div>
               </li>
@@ -328,8 +326,8 @@ export default function RecurringRulesManager({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        “Pago” vale só para o mês corrente ({competenceLabel}); no próximo mês
-        reinicia. Cadastrou uma vez, o app projeta pra frente.
+        “Paid” only applies to the current month ({competenceLabel}); it resets
+        next month. Add a rule once and the app forecasts it forward.
       </p>
     </section>
   );

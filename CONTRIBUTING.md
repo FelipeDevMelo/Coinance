@@ -1,21 +1,22 @@
-# Contribuindo
+# Contributing
 
-Contribuições são bem-vindas — issues, ideias e PRs.
+Contributions are welcome — issues, ideas and PRs.
 
-## Rodando localmente
+## Running locally
 
-1. Siga o [DEPLOY.md](DEPLOY.md) para criar seu projeto Supabase e as chaves.
-2. `cp .env.example .env.local` e preencha.
+1. Follow [DEPLOY.md](DEPLOY.md) to create your Supabase project and keys.
+2. `cp .env.example .env.local` and fill it in.
 3. `npm install && npm run dev`
 
-## Antes de abrir um PR
+## Before opening a PR
 
-- Rode `npx tsc --noEmit`; `npm run build` precisa passar.
-- Mudanças no banco entram como **nova migration** em `supabase/migrations/`
-  (nunca edite uma já aplicada). Toda tabela nova precisa de **RLS** por `user_id`.
-- Nunca inclua dados reais (valores, nomes, extratos) em seed, testes ou screenshots.
-- PRs pequenos e focados; descreva o *porquê*.
+- Run `npx tsc --noEmit`; `npm run build` must pass.
+- Database changes go in as a **new migration** in `supabase/migrations/`
+  (never edit one that was already applied). Every new table needs **RLS** by `user_id`.
+- Never include real data (amounts, names, statements) in seeds, tests or screenshots.
+- Keep PRs small and focused; explain the *why*.
+- The UI, code and docs are in English.
 
-## Ideias de contribuição
+## Ideas for contributions
 
-Veja o [ROADMAP.md](ROADMAP.md).
+See the [ROADMAP.md](ROADMAP.md).

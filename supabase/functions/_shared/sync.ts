@@ -1,8 +1,8 @@
-// Núcleo do sync, compartilhado entre:
-//  - pluggy-sync     (agendado, TODOS os usuários, auth por service key)
-//  - pluggy-sync-me  (sob demanda, UM usuário, auth por JWT)
-// Aplica as regras de categorização do usuário; se nenhuma casar, usa a
-// categoria do Pluggy (criando sob demanda).
+// Sync core, shared by:
+//  - pluggy-sync     (scheduled, ALL users, service-key auth)
+//  - pluggy-sync-me  (on demand, ONE user, JWT auth)
+// Applies the user's categorization rules; if none match, falls back to the
+// Pluggy category (created on demand).
 
 import { pluggyTransactions } from "./pluggy.ts";
 
@@ -34,7 +34,7 @@ export async function syncAccounts(supabase: any, apiKey: string, accounts: Acc[
       continue;
     }
 
-    // Categorias existentes do usuário (pluggy_category -> id).
+    // The user's existing categories (pluggy_category -> id).
     const { data: cats } = await supabase
       .from("categories")
       .select("id,pluggy_category")
@@ -45,7 +45,7 @@ export async function syncAccounts(supabase: any, apiKey: string, accounts: Acc[
       if (c.pluggy_category) byPluggy.set(c.pluggy_category, c.id);
     }
 
-    // Regras "descrição contém X -> categoria Y" (têm prioridade).
+    // "Description contains X -> category Y" rules (they take priority).
     const { data: ruleRows } = await supabase
       .from("category_rules")
       .select("match_text,category_id")
@@ -60,13 +60,13 @@ export async function syncAccounts(supabase: any, apiKey: string, accounts: Acc[
       const desc = (t.description ?? "").toLowerCase();
       let categoryId: string | undefined;
 
-      // 1) regra do usuário
+      // 1) user rule
       const hit = rules.find((r: { text: string }) => desc.includes(r.text));
       if (hit) {
         categoryId = hit.categoryId;
       } else {
-        // 2) categoria do Pluggy (cria sob demanda)
-        const label = (t.category ?? "Outros").trim() || "Outros";
+        // 2) Pluggy category (created on demand)
+        const label = (t.category ?? "Other").trim() || "Other";
         categoryId = byPluggy.get(label);
         if (!categoryId) {
           const { data: created, error } = await supabase
