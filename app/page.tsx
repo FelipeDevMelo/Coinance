@@ -148,7 +148,7 @@ export default function Dashboard() {
           <CategoryChart data={d.slices} />
         ) : (
           <div className="nb-card p-8 text-center text-sm font-semibold text-muted">
-            No expenses this month yet. Connect an account or wait for the next sync.
+            No expenses this month yet. Add a transaction to see where your money goes.
           </div>
         )}
       </div>

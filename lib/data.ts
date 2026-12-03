@@ -4,6 +4,7 @@ import type {
   Account,
   Category,
   Transaction,
+  TransactionInput,
   RecurringRule,
   RecurringRuleInput,
   Installment,
@@ -56,7 +57,7 @@ export async function getAccounts(): Promise<Account[]> {
 export async function getTransactions(): Promise<Transaction[]> {
   const { data, error } = await client()
     .from("transactions")
-    .select("id,account_id,category_id,date,description,amount,type,is_transfer")
+    .select("id,account_id,category_id,date,description,amount,type,is_transfer,pluggy_transaction_id")
     .order("date", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r) => ({
@@ -68,7 +69,70 @@ export async function getTransactions(): Promise<Transaction[]> {
     amount: Number(r.amount),
     type: r.type,
     isTransfer: r.is_transfer ?? false,
+    isManual: !r.pluggy_transaction_id,
   }));
+}
+
+// ---------- Manual transactions ----------
+
+// Account that holds hand-typed transactions. New users get it from a database
+// trigger; this creates it for users that predate the trigger.
+async function walletId(): Promise<string> {
+  const { data, error } = await client()
+    .from("accounts")
+    .select("id")
+    .is("pluggy_account_id", null)
+    .order("created_at")
+    .limit(1);
+  if (error) throw error;
+  if (data?.length) return data[0].id;
+  const created = await client()
+    .from("accounts")
+    .insert({ name: "Wallet", institution: "Manual" })
+    .select("id")
+    .single();
+  if (created.error) throw created.error;
+  return created.data.id;
+}
+
+function transactionRow(input: TransactionInput) {
+  return {
+    date: input.date,
+    description: input.description,
+    amount: input.amount,
+    type: input.type,
+    category_id: input.categoryId,
+  };
+}
+
+export async function createTransaction(input: TransactionInput): Promise<void> {
+  const account_id = await walletId();
+  const { error } = await client()
+    .from("transactions")
+    .insert({ ...transactionRow(input), account_id });
+  if (error) throw error;
+}
+
+export async function updateTransaction(
+  id: string,
+  input: TransactionInput
+): Promise<void> {
+  const { error } = await client()
+    .from("transactions")
+    .update(transactionRow(input))
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteTransaction(id: string): Promise<void> {
+  const { error } = await client().from("transactions").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// Deletes the signed-in user and, by cascade, all their data.
+export async function deleteMyAccount(): Promise<void> {
+  const { error } = await client().rpc("delete_my_account");
+  if (error) throw error;
 }
 
 // Marks/unmarks a transaction as an internal transfer (excluded from totals).

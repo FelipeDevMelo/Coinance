@@ -3,7 +3,8 @@
 Self-hosted personal finance app: it pulls your statement from your banks via
 Open Finance ([Pluggy](https://pluggy.ai)), categorizes it, forecasts your
 recurring bills and shows where your money is going. Your data lives **in your
-own** Supabase project — there is no central server.
+own** Supabase project — there is no central server. The owner can optionally let
+other people sign up and use it with manual entry.
 
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black)
@@ -14,7 +15,7 @@ own** Supabase project — there is no central server.
 ## Features
 
 - **Dashboard** — monthly KPIs, spending by category, month-over-month trend, alerts
-- **Transactions** — statement synced automatically (twice a day) or on demand
+- **Transactions** — add them by hand, or sync the owner's bank statement (twice a day or on demand)
 - **Forecast** — future cash flow built from recurring rules and installment plans
 - **Recurring bills & installments** — mark as paid, card installment plans
 - **Budgets** per category, **savings goals** (e.g. emergency fund) and alerts

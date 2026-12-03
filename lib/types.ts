@@ -23,6 +23,16 @@ export interface Transaction {
   type: TxType;
   categoryId: string;
   isTransfer: boolean; // internal transfer → excluded from totals/charts
+  isManual: boolean; // typed by hand (not synced) → editable
+}
+
+// Editable fields of a manual transaction.
+export interface TransactionInput {
+  date: string; // ISO "YYYY-MM-DD"
+  description: string;
+  amount: number;
+  type: TxType;
+  categoryId: string | null;
 }
 
 // Recurring rule = fixed monthly income/expense. The forecast is built from these.

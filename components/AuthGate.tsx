@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import AppShell from "@/components/AppShell";
+import NewPasswordForm from "@/components/NewPasswordForm";
 import { initTheme } from "@/lib/theme";
+
+// Public sign-up is opt-in (also requires enabling it in Supabase Auth).
+const SIGNUP = process.env.NEXT_PUBLIC_ALLOW_SIGNUP === "true";
 
 // Authentication gate. Until there is a session it shows the email + password
 // login. Once authenticated it mounts the app shell (AppShell) around the
 // screens — so queries go out with the user's JWT and RLS lets them through.
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [recovering, setRecovering] = useState(false);
+  const pathname = usePathname();
 
   // Apply the saved theme (dark is the default) already on the login screen.
   useEffect(() => {
@@ -23,15 +31,20 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       return;
     }
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) =>
-      setSession(s)
-    );
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      // Arrived through a "reset password" email link.
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      setSession(s);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // The privacy notice must be readable before signing up.
+  if (pathname === "/privacy" && !session) return <main className="px-4 py-8">{children}</main>;
   if (!supabase) return <ConfigWarning />;
   if (session === undefined) return <Centered>Loading…</Centered>;
   if (!session) return <LoginForm />;
+  if (recovering) return <NewPasswordForm onDone={() => setRecovering(false)} />;
 
   return (
     <AppShell
@@ -52,6 +65,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function LoginForm() {
+  const [signup, setSignup] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,11 +77,18 @@ function LoginForm() {
     setLoading(true);
     setErr(null);
     setNotice(null);
-    const { error } = await supabase!.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data, error } = signup
+      ? await supabase!.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        })
+      : await supabase!.auth.signInWithPassword({ email, password });
     setLoading(false);
+    // With email confirmation on, sign-up returns no session yet.
+    if (!error && signup && !data.session) {
+      setNotice(`Check ${email} to confirm your account.`);
+    }
     // onAuthStateChange in AuthGate takes over rendering once signed in.
     if (error) {
       setErr(
@@ -94,10 +115,10 @@ function LoginForm() {
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="nb-card w-full max-w-sm p-6 shadow-brutal-lg">
         <h1 className="inline-block border-2 border-border-strong bg-accent px-2.5 py-1 text-lg font-black uppercase tracking-tight text-accent-ink">
-          Sign in
+          {signup ? "Create account" : "Sign in"}
         </h1>
         <p className="mb-5 mt-3 text-sm text-ink-2">
-          Sign in with your email and password.
+          {signup ? "Choose an email and a password." : "Sign in with your email and password."}
         </p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
@@ -113,7 +134,8 @@ function LoginForm() {
           <input
             type="password"
             required
-            autoComplete="current-password"
+            autoComplete={signup ? "new-password" : "current-password"}
+            minLength={signup ? 8 : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="password"
@@ -124,7 +146,7 @@ function LoginForm() {
             disabled={loading}
             className="nb-btn nb-btn-primary px-3 py-2.5 text-sm"
           >
-            {loading ? "Signing in…" : "Sign in"}
+            {loading ? "Please wait…" : signup ? "Create account" : "Sign in"}
           </button>
 
           {err && (
@@ -145,6 +167,23 @@ function LoginForm() {
           >
             Forgot password
           </button>
+
+          {SIGNUP && (
+            <button
+              type="button"
+              onClick={() => {
+                setSignup(!signup);
+                setErr(null);
+                setNotice(null);
+              }}
+              className="self-start text-xs font-semibold uppercase tracking-wide text-accent underline underline-offset-2"
+            >
+              {signup ? "I already have an account" : "Create an account"}
+            </button>
+          )}
+          <Link href="/privacy" className="self-start text-xs text-muted underline underline-offset-2">
+            Privacy notice
+          </Link>
         </form>
       </div>
     </div>

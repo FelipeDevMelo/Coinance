@@ -1,5 +1,5 @@
 // Sync core, shared by:
-//  - pluggy-sync     (scheduled, ALL users, service-key auth)
+//  - pluggy-sync     (scheduled, owner only, service-key auth)
 //  - pluggy-sync-me  (on demand, ONE user, JWT auth)
 // Applies the user's categorization rules; if none match, falls back to the
 // Pluggy category (created on demand).

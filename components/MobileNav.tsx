@@ -17,6 +17,7 @@ const MORE = [
   { href: "/budget", label: "Budget" },
   { href: "/goals", label: "Goals" },
   { href: "/categories", label: "Categories" },
+  { href: "/account", label: "Account" },
 ];
 
 export default function MobileNav({

@@ -1,8 +1,9 @@
 # Security policy
 
-This app handles **financial data**. Everyone runs their **own instance** (their
-own Supabase project and their own Pluggy credentials) — there is no central
-server holding user data.
+This app handles **financial data**. There is no central Coinance server: each
+instance has its own Supabase project and Pluggy credentials. An instance owner
+may open sign-ups; those users' data lives in the owner's database, and bank
+sync stays restricted to the owner (`PLUGGY_OWNER_USER_ID`).
 
 ## Good practices when self-hosting
 
@@ -11,8 +12,8 @@ server holding user data.
   and in the Vault — never in the frontend.
 - The frontend only uses the `anon` key; data protection comes from **Row Level
   Security** (every table has RLS by `user_id`). Do not turn RLS off.
-- Keep Supabase Auth restricted to your own email (disable new sign-ups if the
-  app is only for you).
+- Disable new sign-ups if the app is only for you. Before opening them, follow
+  the checklist in [DEPLOY.md](DEPLOY.md).
 
 ## Reporting a vulnerability
 

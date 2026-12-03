@@ -5,12 +5,17 @@ import { Loading, ErrorBox } from "@/components/States";
 import PageHeader from "@/components/PageHeader";
 import ConnectAccountButton from "@/components/ConnectAccountButton";
 import SyncNowButton from "@/components/SyncNowButton";
+import TransactionForm from "@/components/TransactionForm";
+import { usePluggyAccess } from "@/lib/usePluggyAccess";
 import {
   getTransactions,
   getCategories,
   getAccounts,
   updateTransactionCategory,
   setTransactionTransfer,
+  createTransaction,
+  updateTransaction,
+  deleteTransaction,
 } from "@/lib/data";
 import { BRL } from "@/lib/finance";
 import type { Transaction, Category, Account } from "@/lib/types";
@@ -43,6 +48,10 @@ export default function Transactions() {
   const [cat, setCat] = useState("");
   const [acc, setAcc] = useState("");
   const [month, setMonth] = useState("");
+
+  // manual entry: "new" = adding, a transaction = editing it
+  const [editing, setEditing] = useState<Transaction | "new" | null>(null);
+  const bankSync = usePluggyAccess();
 
   useEffect(() => {
     (async () => {
@@ -91,6 +100,16 @@ export default function Transactions() {
     }
   }
 
+  async function remove(t: Transaction) {
+    if (!window.confirm(`Delete "${t.description}"? This can't be undone.`)) return;
+    try {
+      await deleteTransaction(t.id);
+      setReload((n) => n + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   const rows = data.transactions.filter(
     (t) =>
       (!q || t.description.toLowerCase().includes(q.toLowerCase())) &&
@@ -114,11 +133,36 @@ export default function Transactions() {
 
   return (
     <div>
-      <PageHeader title="Transactions" subtitle="Statement synced via Pluggy" />
+      <PageHeader
+        title="Transactions"
+        subtitle={bankSync ? "Bank statement and manual entries" : "Your income and expenses"}
+      />
       <div className="mb-5 flex flex-wrap items-start gap-2">
-        <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
-        <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
+        <button onClick={() => setEditing("new")} className="nb-btn nb-btn-primary px-4 py-2 text-sm">
+          + Add transaction
+        </button>
+        {bankSync && (
+          <>
+            <SyncNowButton onSynced={() => setReload((n) => n + 1)} />
+            <ConnectAccountButton onConnected={() => setReload((n) => n + 1)} />
+          </>
+        )}
       </div>
+
+      {editing && (
+        <TransactionForm
+          key={editing === "new" ? "new" : editing.id}
+          initial={editing === "new" ? null : editing}
+          categories={data.categories}
+          onCancel={() => setEditing(null)}
+          onSave={async (input) => {
+            if (editing === "new") await createTransaction(input);
+            else await updateTransaction(editing.id, input);
+            setEditing(null);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
 
       {/* Filters */}
       <section className="nb-card mb-4 p-4">
@@ -167,7 +211,7 @@ export default function Transactions() {
         <section className="nb-card p-5">
           <p className="py-6 text-center text-sm font-semibold text-muted">
             {data.transactions.length === 0
-              ? "No transactions yet. Connect an account so the sync can bring in your statement."
+              ? "No transactions yet. Use “+ Add transaction” to record your first one."
               : "No transactions match the filters."}
           </p>
         </section>
@@ -226,6 +270,23 @@ export default function Transactions() {
                   Transfer
                 </label>
               </div>
+
+              {t.isManual && (
+                <div className="mt-2 flex justify-end gap-2">
+                  <button
+                    onClick={() => {
+                      setEditing(t);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px]"
+                  >
+                    Edit
+                  </button>
+                  <button onClick={() => remove(t)} className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px] text-critical">
+                    Delete
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

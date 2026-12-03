@@ -8,6 +8,8 @@ What exists today and what could come next. Contributions are welcome — see
 
 ## ✅ Shipped
 
+- **Manual transactions** — add, edit and delete without connecting a bank
+- **Optional sign-ups** — other people can use your instance; bank sync stays owner-only; self-service account deletion
 - **Categories** — create, rename, merge duplicates, delete; re-categorize right from the Transactions screen
 - **Automatic categorization rules** — "description contains X → category Y", applied on sync and retroactively
 - **Budget per category** — monthly cap with a progress bar

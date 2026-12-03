@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { pluggyAuth } from "../_shared/pluggy.ts";
 import { syncAccounts } from "../_shared/sync.ts";
 import { corsHeaders } from "../_shared/cors.ts";
+import { isPluggyOwner } from "../_shared/owner.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -25,6 +26,9 @@ Deno.serve(async (req) => {
     );
     if (uErr || !userData.user) return json({ error: "invalid user" }, 401);
     const userId = userData.user.id;
+    if (!isPluggyOwner(userId)) {
+      return json({ error: "bank sync is not available for this account" }, 403);
+    }
 
     const apiKey = await pluggyAuth(
       Deno.env.get("PLUGGY_CLIENT_ID")!,

@@ -59,6 +59,7 @@ Run **in this order**, one at a time, pasting each file's contents:
 - [ ] 🌐 `supabase/migrations/0007_link_rule_goal.sql`  (a rule feeds a goal when marked as paid)
 - [ ] 🌐 `supabase/migrations/0008_transfers.sql`  (transfers + recreates the 2 views)
 - [ ] 🌐 `supabase/migrations/0009_english_view_names.sql`  (only renames views on older databases; no-op otherwise)
+- [ ] 🌐 `supabase/migrations/0010_multi_user.sql`  (server-only bank ids, starter categories, account deletion)
 - [ ] ⏸️ **`0003_cron.sql` waits for Phase 8** — it depends on the functions and the Vault
 
 ---
@@ -120,6 +121,16 @@ supabase secrets set PLUGGY_CLIENT_ID=<client id> PLUGGY_CLIENT_SECRET=<client s
 
 > `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected into the
 > functions automatically — you do **not** need to set them.
+
+- [ ] 🖥️ **Name the bank-sync owner.** Copy your user's UID from
+      **Authentication → Users** and set it. Without it nobody can sync:
+
+```bash
+supabase secrets set PLUGGY_OWNER_USER_ID=<your user uid>
+```
+
+- [ ] 📝 Put the same UID in `NEXT_PUBLIC_PLUGGY_OWNER_ID` (`.env.local` and
+      Vercel), otherwise the bank buttons stay hidden
 
 - [ ] 🖥️ Deploy the functions:
 
@@ -199,6 +210,24 @@ curl -X POST 'https://<PROJECT_REF>.supabase.co/functions/v1/pluggy-sync' -H "Au
       already schedules `/api/keepalive` daily so the Supabase free tier doesn't pause
 - [ ] 🌐 Connect your real bank and run the sync manually once
 - [ ] Let the cron handle the rest (twice a day)
+
+---
+
+## Optional — let other people sign up
+
+Others get manual entry only; bank sync stays with the owner. Do these **in order**:
+
+- [ ] Run `0010_multi_user.sql`, set `PLUGGY_OWNER_USER_ID` and redeploy the
+      **three** functions
+- [ ] 🌐 Confirm every account with a bank id is yours:
+      `select distinct user_id from accounts where pluggy_account_id is not null;`
+- [ ] 🌐 **Authentication → Emails → SMTP Settings**: configure your own SMTP
+      (the built-in sender is heavily rate-limited) and keep "Confirm email" on
+- [ ] 📝 In Vercel set `NEXT_PUBLIC_ALLOW_SIGNUP=true` and
+      `NEXT_PUBLIC_PRIVACY_CONTACT=<contact>`, then redeploy
+- [ ] 🌐 Enable new sign-ups in **Authentication → Sign In / Providers**
+- [ ] Review the text in `app/privacy/page.tsx`
+- [ ] Create a second account and confirm it sees none of your data
 
 ---
 
