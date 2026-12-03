@@ -156,6 +156,12 @@ service key in a header.)
 
 - [ ] 🌐 In the SQL Editor, store the cron secrets in the Vault (replace the values):
 
+> ⚠️ Replace each placeholder **including the `<` and `>`**: the URL looks like
+> `https://abcd1234.supabase.co/...`, not `https://<abcd1234>.supabase.co/...`.
+> The key is the **secret** one (`service_role`, or an `sb_secret_...` key),
+> never the `anon` / `sb_publishable_...` one. Don't keep the query saved
+> afterwards, since it contains the key.
+
 ```sql
 select vault.create_secret(
   'https://<PROJECT_REF>.supabase.co/functions/v1/pluggy-sync', 'sync_url');
@@ -164,6 +170,24 @@ select vault.create_secret('<SERVICE_ROLE_KEY>', 'service_role_key');
 
 - [ ] 🌐 Now run `supabase/migrations/0003_cron.sql` (schedules the sync twice a day)
 - [ ] 🌐 Check the schedule: `select * from cron.job;`
+- [ ] 🌐 **Test the call now.** A scheduled job can fail silently for months. Run
+      the command below, wait about a minute, then run the second one; expect
+      `status_code` 200:
+
+```sql
+select net.http_post(
+  url := (select decrypted_secret from vault.decrypted_secrets where name = 'sync_url'),
+  headers := jsonb_build_object('Authorization', 'Bearer ' ||
+    (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')),
+  timeout_milliseconds := 90000);
+```
+
+```sql
+select status_code, content, error_msg from net._http_response order by created desc limit 1;
+```
+
+> To fix a wrong value, don't create it again; update it:
+> `select vault.update_secret(id, 'new value') from vault.secrets where name = 'sync_url';`
 
 ---
 
