@@ -9,11 +9,7 @@ import {
 } from "@/lib/data";
 import { installmentStatus, BRL } from "@/lib/finance";
 import type { Installment, Category } from "@/lib/types";
-
-// Accepts "1,234.50" (comma = thousands separator).
-function parseAmount(s: string): number {
-  return parseFloat(s.trim().replace(/,/g, ""));
-}
+import { monthShort, parseAmount, tr } from "@/lib/i18n";
 
 function currentYM(): string {
   const d = new Date();
@@ -23,8 +19,7 @@ function currentYM(): string {
 // "2026-07" → "Jul 2026"
 function ymLabel(ym: string): string {
   const [y, m] = ym.slice(0, 7).split("-").map(Number);
-  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${names[m - 1]} ${y}`;
+  return `${monthShort(m - 1)} ${y}`;
 }
 
 type FormState = {
@@ -93,10 +88,10 @@ export default function InstallmentsManager({
     e.preventDefault();
     const amount = parseAmount(form.amount);
     const n = parseInt(form.installments, 10);
-    if (!form.description.trim()) return setErr("Description is required.");
-    if (!(amount > 0)) return setErr("Payment amount must be greater than zero.");
-    if (!(n >= 1 && n <= 360)) return setErr("Number of payments must be between 1 and 360.");
-    if (!/^\d{4}-\d{2}$/.test(form.startMonth)) return setErr("Choose the month of the first payment.");
+    if (!form.description.trim()) return setErr(tr("Description is required.", "A descrição é obrigatória."));
+    if (!(amount > 0)) return setErr(tr("Payment amount must be greater than zero.", "O valor da parcela deve ser maior que zero."));
+    if (!(n >= 1 && n <= 360)) return setErr(tr("Number of payments must be between 1 and 360.", "O número de parcelas deve ser entre 1 e 360."));
+    if (!/^\d{4}-\d{2}$/.test(form.startMonth)) return setErr(tr("Choose the month of the first payment.", "Escolha o mês da primeira parcela."));
 
     setBusy(true);
     setErr(null);
@@ -120,7 +115,7 @@ export default function InstallmentsManager({
   }
 
   async function remove(i: Installment) {
-    if (!window.confirm(`Delete the installment plan "${i.description}"?`)) return;
+    if (!window.confirm(tr(`Delete the installment plan "${i.description}"?`, `Excluir o parcelamento "${i.description}"?`))) return;
     setBusy(true);
     try {
       await deleteInstallment(i.id);
@@ -148,18 +143,18 @@ export default function InstallmentsManager({
     <section className="nb-card mt-6 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-black uppercase tracking-tight text-ink">
-          Installments
+          {tr("Installments", "Parcelamentos")}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            remaining: <span className="tnum text-ink">{BRL.format(remainingTotal)}</span>
+            {tr("remaining:", "falta:")} <span className="tnum text-ink">{BRL.format(remainingTotal)}</span>
           </span>
           <button
             onClick={openAdd}
             disabled={busy}
             className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
           >
-            + New installment plan
+            {tr("+ New installment plan", "+ Novo parcelamento")}
           </button>
         </div>
       </div>
@@ -179,21 +174,21 @@ export default function InstallmentsManager({
             autoFocus
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Description (e.g. Laptop)"
+            placeholder={tr("Description (e.g. Laptop)", "Descrição (ex.: Notebook)")}
             className="nb-input col-span-2 px-3 py-2 text-sm"
           />
           <input
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             inputMode="decimal"
-            placeholder="Payment amount"
+            placeholder={tr("Payment amount", "Valor da parcela")}
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
             value={form.installments}
             onChange={(e) => setForm({ ...form, installments: e.target.value })}
             inputMode="numeric"
-            placeholder="No. of payments"
+            placeholder={tr("No. of payments", "Nº de parcelas")}
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
@@ -201,14 +196,14 @@ export default function InstallmentsManager({
             value={form.startMonth}
             onChange={(e) => setForm({ ...form, startMonth: e.target.value })}
             className="nb-input px-2 py-2 text-sm tnum"
-            title="Month of the first payment"
+            title={tr("Month of the first payment", "Mês da primeira parcela")}
           />
           <select
             value={form.categoryId}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">— category —</option>
+            <option value="">{tr("— category —", "— categoria —")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -221,7 +216,7 @@ export default function InstallmentsManager({
               disabled={busy}
               className="nb-btn nb-btn-primary px-4 py-2 text-xs"
             >
-              {busy ? "Saving…" : editingId ? "Save" : "Add"}
+              {busy ? tr("Saving…", "Salvando…") : editingId ? tr("Save", "Salvar") : tr("Add", "Adicionar")}
             </button>
             <button
               type="button"
@@ -229,11 +224,11 @@ export default function InstallmentsManager({
               disabled={busy}
               className="nb-btn nb-btn-ghost px-4 py-2 text-xs"
             >
-              Cancel
+              {tr("Cancel", "Cancelar")}
             </button>
             {parseAmount(form.amount) > 0 && parseInt(form.installments, 10) > 0 && (
               <span className="text-[11px] font-bold uppercase tracking-wide text-muted">
-                total: {BRL.format(parseAmount(form.amount) * parseInt(form.installments, 10))}
+                {tr("total:", "total:")} {BRL.format(parseAmount(form.amount) * parseInt(form.installments, 10))}
               </span>
             )}
           </div>
@@ -242,7 +237,7 @@ export default function InstallmentsManager({
 
       {installments.length === 0 ? (
         <p className="py-6 text-center text-sm font-semibold text-muted">
-          No installment plans yet. Click “+ New installment plan”.
+          {tr("No installment plans yet. Click “+ New installment plan”.", "Nenhum parcelamento ainda. Clique em “+ Novo parcelamento”.")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -268,9 +263,9 @@ export default function InstallmentsManager({
                       title={
                         st.activeThisMonth
                           ? paid
-                            ? "This month's payment is paid"
-                            : "Mark this month's payment as paid"
-                          : "No payment this month"
+                            ? tr("This month's payment is paid", "Parcela do mês paga")
+                            : tr("Mark this month's payment as paid", "Marcar a parcela do mês como paga")
+                          : tr("No payment this month", "Sem parcela neste mês")
                       }
                     />
                     <span
@@ -291,13 +286,13 @@ export default function InstallmentsManager({
                   <span>{catName(i.categoryId)}</span>
                   <span className="nb-chip bg-surface-2 px-1.5 py-0.5 text-[10px] text-ink-2">
                     {st.finished
-                      ? "paid off"
+                      ? tr("paid off", "quitado")
                       : st.notStarted
-                      ? `starts ${ymLabel(i.startMonth)}`
+                      ? tr(`starts ${ymLabel(i.startMonth)}`, `começa em ${ymLabel(i.startMonth)}`)
                       : `${st.current}/${i.installments}`}
                   </span>
                   {!st.finished && (
-                    <span>{BRL.format(st.remainingAmount)} left</span>
+                    <span>{tr(`${BRL.format(st.remainingAmount)} left`, `faltam ${BRL.format(st.remainingAmount)}`)}</span>
                   )}
                 </div>
 
@@ -308,14 +303,14 @@ export default function InstallmentsManager({
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                   >
-                    Edit
+                    {tr("Edit", "Editar")}
                   </button>
                   <button
                     onClick={() => remove(i)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                   >
-                    Delete
+                    {tr("Delete", "Excluir")}
                   </button>
                 </div>
               </li>
@@ -325,10 +320,10 @@ export default function InstallmentsManager({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        Remaining = payments still to come. Those from past months count as
-        already charged to the card; mark {competenceLabel}'s payment as paid to
-        remove it from the remaining total. Upcoming payments already enter the
-        forecast above.
+        {tr(
+          `Remaining = payments still to come. Those from past months count as already charged to the card; mark ${competenceLabel}'s payment as paid to remove it from the remaining total. Upcoming payments already enter the forecast above.`,
+          `Falta = parcelas que ainda vêm. As de meses passados contam como já cobradas no cartão; marque a de ${competenceLabel} como paga para tirá-la do total. As próximas já entram na projeção acima.`
+        )}
       </p>
     </section>
   );

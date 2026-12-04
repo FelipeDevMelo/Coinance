@@ -6,13 +6,13 @@ import type {
   CategorySlice,
   MonthPoint,
 } from "./types";
+import { locale, monthShort } from "./i18n";
 
-export const BRL = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "BRL",
-});
-
-export const MONTH_LABEL = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Amounts are always BRL; the number format follows the chosen language.
+export const BRL = {
+  format: (value: number) =>
+    new Intl.NumberFormat(locale(), { style: "currency", currency: "BRL" }).format(value),
+};
 
 /** Expenses summed per category — feeds the "where my money goes" chart. */
 export function spendingByCategory(
@@ -77,7 +77,7 @@ export function cashflowProjection(
     const yy = date.getFullYear();
     points.push({
       month: `${yy}-${String(mm + 1).padStart(2, "0")}`,
-      label: MONTH_LABEL[mm],
+      label: monthShort(mm),
       realized: i === 0 ? realizedNet : 0,
       projected: i === 0 ? 0 : fixedNet,
       isFuture: i > 0,
@@ -138,7 +138,7 @@ export function monthlyTrend(
       if (t.type === "income") income += t.amount;
       else expense += t.amount;
     }
-    out.push({ month: ym, label: MONTH_LABEL[d.getMonth()], income, expense });
+    out.push({ month: ym, label: monthShort(d.getMonth()), income, expense });
   }
   return out;
 }

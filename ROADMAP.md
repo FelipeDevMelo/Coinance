@@ -8,6 +8,7 @@ What exists today and what could come next. Contributions are welcome — see
 
 ## ✅ Shipped
 
+- **English and Brazilian Portuguese** — switch language in the menu or on the sign-in screen
 - **Manual transactions** — add, edit and delete without connecting a bank
 - **Optional sign-ups** — other people can use your instance; bank sync stays owner-only; self-service account deletion
 - **Categories** — create, rename, merge duplicates, delete; re-categorize right from the Transactions screen
@@ -30,7 +31,7 @@ What exists today and what could come next. Contributions are welcome — see
 - [ ] **Recurrence detection** · L — look at the history and suggest "this looks like a monthly subscription — make it a recurring rule?"
 - [ ] **Monthly report / export** · S — month-end closing as PDF/CSV
 - [ ] **Email / push notifications** · M — weekly summary and due-date reminders (needs an external service)
-- [ ] **Other currencies and locales** · M — the UI is English, but amounts are BRL because Pluggy covers Brazilian banks
+- [ ] **Other currencies and locales** · M — the UI speaks English and Portuguese, but amounts are BRL because Pluggy covers Brazilian banks
 - [ ] **Automated tests** · M — unit tests for `lib/finance.ts` and an end-to-end smoke test
 
 _S = small, M = medium, L = large effort._

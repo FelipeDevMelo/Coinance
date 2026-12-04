@@ -22,11 +22,11 @@
   --gridline: #27272a;
   --dot: rgba(255, 255, 255, 0.055); /* dotted background grid */
 
-  --accent: #2f4fc4; /* royal blue — the ONLY colored highlight in the UI */
+  --accent: #3b5bdb; /* royal blue — the ONLY colored highlight in the UI */
   --accent-ink: #fafafa; /* white text on the accent */
 
   /* categorical — identity per entity, fixed order */
-  --series-1: #2f4fc4; /* blue */
+  --series-1: #3b5bdb; /* blue */
   --series-2: #ff8a4c; /* orange */
   --series-3: #33d6a6; /* aqua */
   --series-4: #ffd24c; /* yellow */

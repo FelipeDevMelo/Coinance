@@ -7,7 +7,10 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import AppShell from "@/components/AppShell";
 import NewPasswordForm from "@/components/NewPasswordForm";
+import LanguageButton from "@/components/LanguageButton";
+import { BrandMark } from "@/lib/brandMark";
 import { initTheme } from "@/lib/theme";
+import { getLang, tr } from "@/lib/i18n";
 
 // Public sign-up is opt-in (also requires enabling it in Supabase Auth).
 const SIGNUP = process.env.NEXT_PUBLIC_ALLOW_SIGNUP === "true";
@@ -42,7 +45,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   // The privacy notice must be readable before signing up.
   if (pathname === "/privacy" && !session) return <main className="px-4 py-8">{children}</main>;
   if (!supabase) return <ConfigWarning />;
-  if (session === undefined) return <Centered>Loading…</Centered>;
+  if (session === undefined) return <Centered>{tr("Loading…", "Carregando…")}</Centered>;
   if (!session) return <LoginForm />;
   if (recovering) return <NewPasswordForm onDone={() => setRecovering(false)} />;
 
@@ -81,19 +84,21 @@ function LoginForm() {
       ? await supabase!.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin, data: { lang: getLang() } },
         })
       : await supabase!.auth.signInWithPassword({ email, password });
     setLoading(false);
     // With email confirmation on, sign-up returns no session yet.
     if (!error && signup && !data.session) {
-      setNotice(`Check ${email} to confirm your account.`);
+      setNotice(tr(`Check ${email} to confirm your account.`, `Confira ${email} para confirmar sua conta.`));
     }
     // onAuthStateChange in AuthGate takes over rendering once signed in.
     if (error) {
       setErr(
         /invalid login credentials/i.test(error.message)
-          ? "Incorrect email or password."
+          ? tr("Incorrect email or password.", "E-mail ou senha incorretos.")
+          : /already registered/i.test(error.message)
+          ? tr("This email already has an account.", "Este e-mail já tem uma conta.")
           : error.message
       );
     }
@@ -101,24 +106,31 @@ function LoginForm() {
 
   // Safety net: sends ONE reset email, only if the password was forgotten.
   async function forgot() {
-    if (!email) return setErr("Enter your email first.");
+    if (!email) return setErr(tr("Enter your email first.", "Digite seu e-mail primeiro."));
     setErr(null);
     setNotice(null);
     const { error } = await supabase!.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
     });
     if (error) setErr(error.message);
-    else setNotice(`We sent a password reset link to ${email}.`);
+    else setNotice(tr(`We sent a password reset link to ${email}.`, `Enviamos um link de redefinição para ${email}.`));
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <BrandMark size={72} />
+        <span className="text-3xl font-black uppercase tracking-tight text-ink">Coinance</span>
+        <span className="text-xs font-bold uppercase tracking-[0.15em] text-muted">
+          {tr("Your money, clear every month", "Seu dinheiro, claro todo mês")}
+        </span>
+      </div>
       <div className="nb-card w-full max-w-sm p-6 shadow-brutal-lg">
         <h1 className="inline-block border-2 border-border-strong bg-accent px-2.5 py-1 text-lg font-black uppercase tracking-tight text-accent-ink">
-          {signup ? "Create account" : "Sign in"}
+          {signup ? tr("Create account", "Criar conta") : tr("Sign in", "Entrar")}
         </h1>
         <p className="mb-5 mt-3 text-sm text-ink-2">
-          {signup ? "Choose an email and a password." : "Sign in with your email and password."}
+          {signup ? tr("Choose an email and a password.", "Escolha um e-mail e uma senha.") : tr("Sign in with your email and password.", "Entre com seu e-mail e senha.")}
         </p>
 
         <form onSubmit={submit} className="flex flex-col gap-3">
@@ -128,7 +140,7 @@ function LoginForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@email.com"
+            placeholder={tr("you@email.com", "voce@email.com")}
             className="nb-input px-3 py-2.5 text-sm"
           />
           <input
@@ -138,7 +150,7 @@ function LoginForm() {
             minLength={signup ? 8 : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="password"
+            placeholder={tr("password", "senha")}
             className="nb-input px-3 py-2.5 text-sm"
           />
           <button
@@ -146,7 +158,7 @@ function LoginForm() {
             disabled={loading}
             className="nb-btn nb-btn-primary px-3 py-2.5 text-sm"
           >
-            {loading ? "Please wait…" : signup ? "Create account" : "Sign in"}
+            {loading ? tr("Please wait…", "Aguarde…") : signup ? tr("Create account", "Criar conta") : tr("Sign in", "Entrar")}
           </button>
 
           {err && (
@@ -165,7 +177,7 @@ function LoginForm() {
             onClick={forgot}
             className="mt-1 self-start text-xs font-semibold uppercase tracking-wide text-muted underline underline-offset-2 hover:text-ink"
           >
-            Forgot password
+            {tr("Forgot password", "Esqueci a senha")}
           </button>
 
           {SIGNUP && (
@@ -178,12 +190,13 @@ function LoginForm() {
               }}
               className="self-start text-xs font-semibold uppercase tracking-wide text-accent underline underline-offset-2"
             >
-              {signup ? "I already have an account" : "Create an account"}
+              {signup ? tr("I already have an account", "Já tenho uma conta") : tr("Create an account", "Criar uma conta")}
             </button>
           )}
           <Link href="/privacy" className="self-start text-xs text-muted underline underline-offset-2">
-            Privacy notice
+            {tr("Privacy notice", "Aviso de privacidade")}
           </Link>
+          <LanguageButton className="self-start text-xs font-bold text-muted underline underline-offset-2" />
         </form>
       </div>
     </div>
@@ -195,7 +208,7 @@ function ConfigWarning() {
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="nb-card w-full max-w-md p-6 shadow-brutal-lg">
         <h1 className="inline-block border-2 border-critical bg-critical/10 px-2.5 py-1 text-lg font-black uppercase tracking-tight text-critical">
-          Supabase is not configured
+          {tr("Supabase is not configured", "O Supabase não está configurado")}
         </h1>
         <p className="mt-3 text-sm text-ink-2">
           Create a{" "}

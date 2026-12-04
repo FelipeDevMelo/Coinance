@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Category, Transaction, TransactionInput, TxType } from "@/lib/types";
+import { parseAmount, tr } from "@/lib/i18n";
 
 function today(): string {
   const d = new Date();
@@ -31,9 +32,9 @@ export default function TransactionForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const value = Number(amount.replace(",", "."));
-    if (!description.trim()) return setErr("Enter a description.");
-    if (!Number.isFinite(value) || value <= 0) return setErr("Enter an amount greater than zero.");
+    const value = parseAmount(amount);
+    if (!description.trim()) return setErr(tr("Enter a description.", "Digite uma descrição."));
+    if (!Number.isFinite(value) || value <= 0) return setErr(tr("Enter an amount greater than zero.", "Digite um valor maior que zero."));
     setBusy(true);
     setErr(null);
     try {
@@ -52,15 +53,15 @@ export default function TransactionForm({
 
   return (
     <form onSubmit={submit} className="nb-card mb-4 grid gap-2 p-4 sm:grid-cols-2">
-      <select value={type} onChange={(e) => setType(e.target.value as TxType)} aria-label="Type" className="nb-input px-3 py-2 text-sm">
-        <option value="expense">Expense</option>
-        <option value="income">Income</option>
+      <select value={type} onChange={(e) => setType(e.target.value as TxType)} aria-label={tr("Type", "Tipo")} className="nb-input px-3 py-2 text-sm">
+        <option value="expense">{tr("Expense", "Despesa")}</option>
+        <option value="income">{tr("Income", "Receita")}</option>
       </select>
-      <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" className="nb-input px-3 py-2 text-sm" />
-      <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" aria-label="Description" maxLength={200} className="nb-input px-3 py-2 text-sm" />
-      <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (R$)" aria-label="Amount" inputMode="decimal" className="nb-input px-3 py-2 text-sm" />
-      <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Category" className="nb-input px-3 py-2 text-sm sm:col-span-2">
-        <option value="">— uncategorized —</option>
+      <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} aria-label={tr("Date", "Data")} className="nb-input px-3 py-2 text-sm" />
+      <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tr("Description", "Descrição")} aria-label={tr("Description", "Descrição")} maxLength={200} className="nb-input px-3 py-2 text-sm" />
+      <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={tr("Amount (R$)", "Valor (R$)")} aria-label={tr("Amount", "Valor")} inputMode="decimal" className="nb-input px-3 py-2 text-sm" />
+      <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label={tr("Category", "Categoria")} className="nb-input px-3 py-2 text-sm sm:col-span-2">
+        <option value="">{tr("— uncategorized —", "— sem categoria —")}</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
@@ -70,10 +71,10 @@ export default function TransactionForm({
       )}
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={busy} className="nb-btn nb-btn-primary px-4 py-2 text-sm">
-          {busy ? "Saving…" : initial ? "Save changes" : "Add"}
+          {busy ? tr("Saving…", "Salvando…") : initial ? tr("Save changes", "Salvar alterações") : tr("Add", "Adicionar")}
         </button>
         <button type="button" onClick={onCancel} className="nb-btn nb-btn-ghost px-4 py-2 text-sm">
-          Cancel
+          {tr("Cancel", "Cancelar")}
         </button>
       </div>
     </form>

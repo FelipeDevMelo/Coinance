@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { getConnectToken, registerItem } from "@/lib/pluggy";
+import { tr } from "@/lib/i18n";
 
 // The Pluggy SDK touches `window` at module load → load it client-only
 // (ssr:false), otherwise Next's prerender breaks.
@@ -42,11 +43,14 @@ export default function ConnectAccountButton({
 
   async function handleSuccess(data: { item: { id: string } }) {
     setToken(null);
-    setStatus("Registering accounts…");
+    setStatus(tr("Registering accounts…", "Registrando contas…"));
     try {
       const n = await registerItem(data.item.id);
       setStatus(
-        `${n} account(s) connected. Your statement will appear on the next sync.`
+        tr(
+          `${n} account(s) connected. Your statement will appear on the next sync.`,
+          `${n} conta(s) conectada(s). O extrato aparece na próxima sincronização.`
+        )
       );
       onConnected?.();
     } catch (e) {
@@ -67,7 +71,7 @@ export default function ConnectAccountButton({
         disabled={loading}
         className="nb-btn nb-btn-primary px-4 py-2 text-sm"
       >
-        {loading ? "Opening…" : "+ Connect account"}
+        {loading ? tr("Opening…", "Abrindo…") : tr("+ Connect account", "+ Conectar conta")}
       </button>
 
       {status && (
@@ -88,7 +92,7 @@ export default function ConnectAccountButton({
           theme={dark ? "dark" : "light"}
           onSuccess={handleSuccess}
           onError={(err) =>
-            setError(err.message || "Error connecting to the bank.")
+            setError(err.message || tr("Error connecting to the bank.", "Erro ao conectar com o banco."))
           }
           onClose={() => setToken(null)}
         />

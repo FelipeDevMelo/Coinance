@@ -27,6 +27,7 @@ import {
 import type {
   CategorySlice, Transaction, RecurringRule, Installment, Budget, Category,
 } from "@/lib/types";
+import { locale, tr } from "@/lib/i18n";
 
 type Alert = { tone: "critical" | "warn"; text: string };
 
@@ -90,25 +91,25 @@ export default function Dashboard() {
   for (const b of d.budgets) {
     const g = spent.get(b.categoryId) ?? 0;
     if (b.monthlyLimit > 0 && g > b.monthlyLimit) {
-      alerts.push({ tone: "critical", text: `${catName(b.categoryId)}: spent ${BRL.format(g)} of ${BRL.format(b.monthlyLimit)} (over budget)` });
+      alerts.push({ tone: "critical", text: tr(`${catName(b.categoryId)}: spent ${BRL.format(g)} of ${BRL.format(b.monthlyLimit)} (over budget)`, `${catName(b.categoryId)}: gastou ${BRL.format(g)} de ${BRL.format(b.monthlyLimit)} (orçamento estourado)`) });
     }
   }
   for (const r of d.rules) {
     if (r.type === "expense" && !d.paidRuleIds.has(r.id) && r.dayOfMonth >= today && r.dayOfMonth <= today + 5) {
-      alerts.push({ tone: "warn", text: `${r.description} due on day ${r.dayOfMonth} — ${BRL.format(r.amount)}` });
+      alerts.push({ tone: "warn", text: tr(`${r.description} due on day ${r.dayOfMonth} — ${BRL.format(r.amount)}`, `${r.description} vence dia ${r.dayOfMonth} — ${BRL.format(r.amount)}`) });
     }
   }
   if (leftover < 0) {
-    alerts.push({ tone: "warn", text: `Your obligations this month exceed your current balance by ${BRL.format(-leftover)}` });
+    alerts.push({ tone: "warn", text: tr(`Your obligations this month exceed your current balance by ${BRL.format(-leftover)}`, `Seus compromissos do mês passam o saldo atual em ${BRL.format(-leftover)}`) });
   }
 
   const trend = monthlyTrend(d.transactions, 6);
-  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
+  const monthLabel = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(new Date());
 
   return (
     <div>
       <PageHeader
-        title="Dashboard"
+        title={tr("Dashboard", "Painel")}
         subtitle={monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
       />
 
@@ -131,14 +132,14 @@ export default function Dashboard() {
       )}
 
       <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard label="Income" value={BRL.format(income)} tone="good" />
-        <KpiCard label="Expenses" value={BRL.format(expense)} tone="critical" />
-        <KpiCard label="Balance" value={BRL.format(balance)} tone={balance >= 0 ? "good" : "critical"} />
+        <KpiCard label={tr("Income", "Receitas")} value={BRL.format(income)} tone="good" />
+        <KpiCard label={tr("Expenses", "Despesas")} value={BRL.format(expense)} tone="critical" />
+        <KpiCard label={tr("Balance", "Saldo")} value={BRL.format(balance)} tone={balance >= 0 ? "good" : "critical"} />
         <KpiCard
-          label="Left this month"
+          label={tr("Left this month", "Sobra do mês")}
           value={BRL.format(leftover)}
           tone={leftover >= 0 ? "good" : "critical"}
-          hint="after recurring bills and installments"
+          hint={tr("after recurring bills and installments", "após fixas e parcelas")}
         />
       </section>
 
@@ -148,7 +149,7 @@ export default function Dashboard() {
           <CategoryChart data={d.slices} />
         ) : (
           <div className="nb-card p-8 text-center text-sm font-semibold text-muted">
-            No expenses this month yet. Add a transaction to see where your money goes.
+            {tr("No expenses this month yet. Add a transaction to see where your money goes.", "Nenhuma despesa neste mês. Adicione uma transação para ver para onde vai seu dinheiro.")}
           </div>
         )}
       </div>

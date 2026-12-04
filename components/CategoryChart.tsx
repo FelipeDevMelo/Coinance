@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import type { CategorySlice } from "@/lib/types";
 import { BRL } from "@/lib/finance";
 import { useColors } from "@/lib/useColors";
+import { locale, tr } from "@/lib/i18n";
 
 // Spending donut by category (identity + share).
 // The legend is always present with direct values — identity never relies on color alone.
@@ -13,16 +14,16 @@ export default function CategoryChart({ data }: { data: CategorySlice[] }) {
   const hex = (v: string) => (colors as Record<string, string>)[v] ?? "#888";
 
   // Current month (the donut already comes filtered to the current month).
-  const monthName = new Intl.DateTimeFormat("en-US", { month: "long" }).format(new Date());
+  const monthName = new Intl.DateTimeFormat(locale(), { month: "long" }).format(new Date());
   const monthLabel = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
   return (
     <div className="nb-card nb-pop p-5">
       <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-        Where my money goes
+        {tr("Where my money goes", "Para onde vai meu dinheiro")}
       </h2>
       <p className="mb-4 ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-        {monthLabel} · by category
+        {monthLabel} · {tr("by category", "por categoria")}
       </p>
 
       <div className="flex flex-col items-center gap-6 sm:flex-row">
@@ -61,7 +62,7 @@ export default function CategoryChart({ data }: { data: CategorySlice[] }) {
           {/* Hero number in the center */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-              Total
+              {tr("Total", "Total")}
             </div>
             <div className="text-lg font-black tnum text-ink">{BRL.format(total)}</div>
           </div>

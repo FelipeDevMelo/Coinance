@@ -17,6 +17,7 @@ import {
   getTransactions,
 } from "@/lib/data";
 import type { Category, CategoryRule, Transaction } from "@/lib/types";
+import { tr } from "@/lib/i18n";
 
 const PALETTE = [
   "--series-1", "--series-2", "--series-3", "--series-4",
@@ -86,7 +87,7 @@ export default function Categories() {
 
   function addCategory() {
     const name = newName.trim();
-    if (!name) return setErr("Give the category a name.");
+    if (!name) return setErr(tr("Give the category a name.", "Dê um nome à categoria."));
     const color = PALETTE[list.length % PALETTE.length];
     run(async () => {
       await createCategory(name, color);
@@ -96,7 +97,7 @@ export default function Categories() {
 
   function saveEdit(id: string) {
     const name = editName.trim();
-    if (!name) return setErr("The name cannot be empty.");
+    if (!name) return setErr(tr("The name cannot be empty.", "O nome não pode ficar vazio."));
     run(async () => {
       await updateCategory(id, { name });
       setEditingId(null);
@@ -104,11 +105,11 @@ export default function Categories() {
   }
 
   function doMerge() {
-    if (!mergeFrom || !mergeTo) return setErr("Choose a source and a destination.");
-    if (mergeFrom === mergeTo) return setErr("Source and destination must be different.");
+    if (!mergeFrom || !mergeTo) return setErr(tr("Choose a source and a destination.", "Escolha a origem e o destino."));
+    if (mergeFrom === mergeTo) return setErr(tr("Source and destination must be different.", "Origem e destino precisam ser diferentes."));
     const from = list.find((c) => c.id === mergeFrom)?.name;
     const to = list.find((c) => c.id === mergeTo)?.name;
-    if (!window.confirm(`Move everything from "${from}" to "${to}" and delete "${from}"?`)) return;
+    if (!window.confirm(tr(`Move everything from "${from}" to "${to}" and delete "${from}"?`, `Mover tudo de "${from}" para "${to}" e excluir "${from}"?`))) return;
     run(async () => {
       await mergeCategories(mergeFrom, mergeTo);
       setMergeFrom("");
@@ -120,8 +121,8 @@ export default function Categories() {
     const n = usage.get(c.id) ?? 0;
     const msg =
       n > 0
-        ? `Delete "${c.name}"? ${n} transaction(s) will become uncategorized.`
-        : `Delete "${c.name}"?`;
+        ? tr(`Delete "${c.name}"? ${n} transaction(s) will become uncategorized.`, `Excluir "${c.name}"? ${n} transação(ões) ficarão sem categoria.`)
+        : tr(`Delete "${c.name}"?`, `Excluir "${c.name}"?`);
     if (!window.confirm(msg)) return;
     run(async () => deleteCategory(c.id));
   }
@@ -130,8 +131,8 @@ export default function Categories() {
 
   function addRule() {
     const text = ruleText.trim();
-    if (!text) return setErr("Enter the text that appears in the description.");
-    if (!ruleCat) return setErr("Choose the destination category.");
+    if (!text) return setErr(tr("Enter the text that appears in the description.", "Digite o texto que aparece na descrição."));
+    if (!ruleCat) return setErr(tr("Choose the destination category.", "Escolha a categoria de destino."));
     run(async () => {
       await createCategoryRule(text, ruleCat);
       setRuleText("");
@@ -145,7 +146,7 @@ export default function Categories() {
     setInfo(null);
     applyCategoryRules(rules, txs)
       .then((n) => {
-        setInfo(`${n} transaction(s) recategorized.`);
+        setInfo(tr(`${n} transaction(s) recategorized.`, `${n} transação(ões) recategorizada(s).`));
         return load();
       })
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
@@ -155,8 +156,8 @@ export default function Categories() {
   return (
     <div>
       <PageHeader
-        title="Categories"
-        subtitle="Rename, merge and clean up the categories that come from Pluggy"
+        title={tr("Categories", "Categorias")}
+        subtitle={tr("Rename, merge and clean up your categories", "Renomeie, junte e organize suas categorias")}
       />
 
       {err && (
@@ -174,14 +175,14 @@ export default function Categories() {
       <section className="nb-card mb-6 grid gap-4 p-5 md:grid-cols-2">
         <div>
           <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">
-            New category
+            {tr("New category", "Nova categoria")}
           </h2>
           <div className="flex gap-2">
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addCategory()}
-              placeholder="e.g. Groceries"
+              placeholder={tr("e.g. Groceries", "ex.: Mercado")}
               className="nb-input flex-1 px-3 py-2 text-sm"
             />
             <button
@@ -189,14 +190,14 @@ export default function Categories() {
               disabled={busy}
               className="nb-btn nb-btn-primary px-3 py-2 text-xs"
             >
-              Add
+              {tr("Add", "Adicionar")}
             </button>
           </div>
         </div>
 
         <div>
           <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-muted">
-            Merge (combine duplicates)
+            {tr("Merge (combine duplicates)", "Mesclar (juntar duplicadas)")}
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -204,7 +205,7 @@ export default function Categories() {
               onChange={(e) => setMergeFrom(e.target.value)}
               className="nb-input flex-1 px-2 py-2 text-sm"
             >
-              <option value="">source…</option>
+              <option value="">{tr("source…", "origem…")}</option>
               {list.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -215,7 +216,7 @@ export default function Categories() {
               onChange={(e) => setMergeTo(e.target.value)}
               className="nb-input flex-1 px-2 py-2 text-sm"
             >
-              <option value="">destination…</option>
+              <option value="">{tr("destination…", "destino…")}</option>
               {list.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -225,7 +226,7 @@ export default function Categories() {
               disabled={busy}
               className="nb-btn nb-btn-ghost px-3 py-2 text-xs"
             >
-              Merge
+              {tr("Merge", "Mesclar")}
             </button>
           </div>
         </div>
@@ -235,23 +236,23 @@ export default function Categories() {
       <section className="nb-card mb-6 p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-black uppercase tracking-wide text-muted">
-            Automatic rules
+            {tr("Automatic rules", "Regras automáticas")}
           </h2>
           <button
             onClick={applyRulesNow}
             disabled={busy || rules.length === 0}
             className="nb-btn nb-btn-ghost px-3 py-1.5 text-xs"
           >
-            Apply to existing transactions
+            {tr("Apply to existing transactions", "Aplicar às transações existentes")}
           </button>
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-muted">If the description contains</span>
+          <span className="text-xs font-bold text-muted">{tr("If the description contains", "Se a descrição contiver")}</span>
           <input
             value={ruleText}
             onChange={(e) => setRuleText(e.target.value)}
-            placeholder="e.g. UBER"
+            placeholder={tr("e.g. UBER", "ex.: UBER")}
             className="nb-input w-40 px-3 py-2 text-sm"
           />
           <span className="text-xs font-bold text-muted">→</span>
@@ -260,27 +261,26 @@ export default function Categories() {
             onChange={(e) => setRuleCat(e.target.value)}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">category…</option>
+            <option value="">{tr("category…", "categoria…")}</option>
             {list.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
           <button onClick={addRule} disabled={busy} className="nb-btn nb-btn-primary px-3 py-2 text-xs">
-            Add rule
+            {tr("Add rule", "Adicionar regra")}
           </button>
         </div>
 
         {rules.length === 0 ? (
           <p className="text-xs text-muted">
-            No rules yet. They are applied on every new sync, and you can run them
-            on older transactions with the button above.
+            {tr("No rules yet. Create one and apply it to your transactions with the button above.", "Nenhuma regra ainda. Crie uma e aplique às suas transações com o botão acima.")}
           </p>
         ) : (
           <div className="flex flex-col gap-1.5">
             {rules.map((r) => (
               <div key={r.id} className="flex items-center justify-between border-2 border-hairline px-3 py-1.5 text-sm">
                 <span className="text-ink-2">
-                  contains <span className="font-bold text-ink">“{r.matchText}”</span> →{" "}
+                  {tr("contains", "contém")} <span className="font-bold text-ink">“{r.matchText}”</span> →{" "}
                   <span className="font-bold text-ink">{catName(r.categoryId)}</span>
                 </span>
                 <button
@@ -288,7 +288,7 @@ export default function Categories() {
                   disabled={busy}
                   className="nb-btn nb-btn-ghost px-2 py-0.5 text-[10px] text-critical"
                 >
-                  Remove
+                  {tr("Remove", "Remover")}
                 </button>
               </div>
             ))}
@@ -300,7 +300,7 @@ export default function Categories() {
       <section className="nb-card p-5">
         {list.length === 0 ? (
           <p className="py-6 text-center text-sm font-semibold text-muted">
-            No categories yet.
+            {tr("No categories yet.", "Nenhuma categoria ainda.")}
           </p>
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
@@ -342,14 +342,14 @@ export default function Categories() {
                         disabled={busy}
                         className="nb-btn nb-btn-primary px-3 py-1.5 text-[11px]"
                       >
-                        Save
+                        {tr("Save", "Salvar")}
                       </button>
                       <button
                         onClick={() => setEditingId(null)}
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                       >
-                        Cancel
+                        {tr("Cancel", "Cancelar")}
                       </button>
                     </>
                   ) : (
@@ -363,14 +363,14 @@ export default function Categories() {
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                       >
-                        Rename
+                        {tr("Rename", "Renomear")}
                       </button>
                       <button
                         onClick={() => removeCategory(c)}
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                       >
-                        Delete
+                        {tr("Delete", "Excluir")}
                       </button>
                     </>
                   )}

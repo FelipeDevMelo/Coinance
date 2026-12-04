@@ -6,6 +6,7 @@ import {
 import type { TrendPoint } from "@/lib/finance";
 import { BRL } from "@/lib/finance";
 import { useColors } from "@/lib/useColors";
+import { tr } from "@/lib/i18n";
 
 // Income vs expenses for the last months — shows the direction (worsening/improving).
 export default function TrendChart({ data }: { data: TrendPoint[] }) {
@@ -15,10 +16,10 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
     <div className="nb-card nb-pop p-5">
       <div className="mb-4">
         <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-          Trend (last months)
+          {tr("Trend (last months)", "Tendência (últimos meses)")}
         </h2>
         <p className="ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-          Income vs expenses per month
+          {tr("Income vs expenses per month", "Receitas x despesas por mês")}
         </p>
       </div>
 
@@ -41,8 +42,8 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
             />
             <Tooltip
               cursor={{ fill: "var(--gridline)", opacity: 0.3 }}
-              formatter={(v: number, name) => [BRL.format(v), name === "income" ? "Income" : "Expenses"]}
-              labelFormatter={(l) => `Month: ${l}`}
+              formatter={(v: number, name) => [BRL.format(v), name === "income" ? tr("Income", "Receitas") : tr("Expenses", "Despesas")]}
+              labelFormatter={(l) => `${tr("Month", "Mês")}: ${l}`}
               contentStyle={{
                 background: "var(--surface-2)",
                 border: "2px solid var(--border-strong)",
@@ -54,7 +55,7 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
               }}
             />
             <Legend
-              formatter={(v) => (v === "income" ? "Income" : "Expenses")}
+              formatter={(v) => (v === "income" ? tr("Income", "Receitas") : tr("Expenses", "Despesas"))}
               wrapperStyle={{ fontSize: 11, textTransform: "uppercase", fontWeight: 700 }}
             />
             <Bar dataKey="income" fill={colors["--good"]} stroke="var(--border-strong)" strokeWidth={2} maxBarSize={28} />

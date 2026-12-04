@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { MONTH_LABEL } from "./finance";
+import { monthShort, tr } from "./i18n";
 import type {
   Account,
   Category,
@@ -88,7 +88,7 @@ async function walletId(): Promise<string> {
   if (data?.length) return data[0].id;
   const created = await client()
     .from("accounts")
-    .insert({ name: "Wallet", institution: "Manual" })
+    .insert({ name: tr("Wallet", "Carteira"), institution: "Manual" })
     .select("id")
     .single();
   if (created.error) throw created.error;
@@ -545,7 +545,7 @@ export async function getProjection(): Promise<MonthPoint[]> {
   if (error) throw error;
   return (data ?? []).map((r) => ({
     month: r.month,
-    label: MONTH_LABEL[Number(String(r.month).slice(5, 7)) - 1],
+    label: monthShort(Number(String(r.month).slice(5, 7)) - 1),
     realized: Number(r.realized),
     projected: Number(r.projected),
     isFuture: r.isFuture,

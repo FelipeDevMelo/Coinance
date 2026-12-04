@@ -19,19 +19,18 @@ import {
 } from "@/lib/data";
 import { BRL } from "@/lib/finance";
 import type { Transaction, Category, Account } from "@/lib/types";
+import { locale, monthShort, tr } from "@/lib/i18n";
 
 // "2026-07" → "Jul 2026"
 function ymLabel(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
-  const n = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${n[m - 1]} ${y}`;
+  return `${monthShort(m - 1)} ${y}`;
 }
 
 // "2026-07-04" → "Jul 4, 2026"
 function dateLabel(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  const n = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${n[m - 1]} ${d}, ${y}`;
+  return new Date(y, m - 1, d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export default function Transactions() {
@@ -101,7 +100,7 @@ export default function Transactions() {
   }
 
   async function remove(t: Transaction) {
-    if (!window.confirm(`Delete "${t.description}"? This can't be undone.`)) return;
+    if (!window.confirm(tr(`Delete "${t.description}"? This can't be undone.`, `Excluir "${t.description}"? Não dá para desfazer.`))) return;
     try {
       await deleteTransaction(t.id);
       setReload((n) => n + 1);
@@ -134,12 +133,12 @@ export default function Transactions() {
   return (
     <div>
       <PageHeader
-        title="Transactions"
-        subtitle={bankSync ? "Bank statement and manual entries" : "Your income and expenses"}
+        title={tr("Transactions", "Transações")}
+        subtitle={bankSync ? tr("Bank statement and manual entries", "Extrato do banco e lançamentos manuais") : tr("Your income and expenses", "Suas receitas e despesas")}
       />
       <div className="mb-5 flex flex-wrap items-start gap-2">
         <button onClick={() => setEditing("new")} className="nb-btn nb-btn-primary px-4 py-2 text-sm">
-          + Add transaction
+          {tr("+ Add transaction", "+ Adicionar transação")}
         </button>
         {bankSync && (
           <>
@@ -169,31 +168,31 @@ export default function Transactions() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search description…"
+          placeholder={tr("Search description…", "Buscar descrição…")}
           className="nb-input mb-2 w-full px-3 py-2 text-sm"
         />
         <div className="flex flex-wrap items-center gap-2">
           <select value={month} onChange={(e) => setMonth(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">All months</option>
+            <option value="">{tr("All months", "Todos os meses")}</option>
             {months.map((m) => (
               <option key={m} value={m}>{ymLabel(m)}</option>
             ))}
           </select>
           <select value={cat} onChange={(e) => setCat(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">All categories</option>
+            <option value="">{tr("All categories", "Todas as categorias")}</option>
             {data.categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
           <select value={acc} onChange={(e) => setAcc(e.target.value)} className="nb-input min-w-[7rem] flex-1 px-2 py-2 text-sm">
-            <option value="">All accounts</option>
+            <option value="">{tr("All accounts", "Todas as contas")}</option>
             {data.accounts.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
           {hasFilter && (
             <button onClick={clearFilters} className="nb-btn nb-btn-ghost px-3 py-2 text-xs">
-              Clear
+              {tr("Clear", "Limpar")}
             </button>
           )}
         </div>
@@ -201,18 +200,18 @@ export default function Transactions() {
 
       {/* Filter summary */}
       <section className="mb-4 flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
-        <span className="nb-chip bg-surface-2 px-2 py-1 text-muted">{real.length} transaction(s)</span>
+        <span className="nb-chip bg-surface-2 px-2 py-1 text-muted">{real.length} {tr("transaction(s)", "transação(ões)")}</span>
         <span className="nb-chip bg-surface-2 px-2 py-1 text-good">+ {BRL.format(inc)}</span>
         <span className="nb-chip bg-surface-2 px-2 py-1 text-critical">− {BRL.format(exp)}</span>
-        <span className="nb-chip bg-surface-2 px-2 py-1 text-ink">balance {BRL.format(inc - exp)}</span>
+        <span className="nb-chip bg-surface-2 px-2 py-1 text-ink">{tr("balance", "saldo")} {BRL.format(inc - exp)}</span>
       </section>
 
       {rows.length === 0 ? (
         <section className="nb-card p-5">
           <p className="py-6 text-center text-sm font-semibold text-muted">
             {data.transactions.length === 0
-              ? "No transactions yet. Use “+ Add transaction” to record your first one."
-              : "No transactions match the filters."}
+              ? tr("No transactions yet. Use “+ Add transaction” to record your first one.", "Nenhuma transação ainda. Use “+ Adicionar transação” para lançar a primeira.")
+              : tr("No transactions match the filters.", "Nenhuma transação com esses filtros.")}
           </p>
         </section>
       ) : (
@@ -255,7 +254,7 @@ export default function Transactions() {
                   onChange={(e) => recategorize(t.id, e.target.value)}
                   className="nb-input min-w-0 flex-1 px-2 py-2 text-xs text-ink-2"
                 >
-                  <option value="">— uncategorized —</option>
+                  <option value="">{tr("— uncategorized —", "— sem categoria —")}</option>
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -267,7 +266,7 @@ export default function Transactions() {
                     onChange={(e) => toggleTransfer(t.id, e.target.checked)}
                     className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
                   />
-                  Transfer
+                  {tr("Transfer", "Transferência")}
                 </label>
               </div>
 
@@ -280,10 +279,10 @@ export default function Transactions() {
                     }}
                     className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px]"
                   >
-                    Edit
+                    {tr("Edit", "Editar")}
                   </button>
                   <button onClick={() => remove(t)} className="nb-btn nb-btn-ghost px-2.5 py-1 text-[11px] text-critical">
-                    Delete
+                    {tr("Delete", "Excluir")}
                   </button>
                 </div>
               )}

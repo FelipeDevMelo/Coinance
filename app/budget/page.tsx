@@ -6,11 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import { getCategories, getTransactions, getBudgets, upsertBudget, deleteBudget } from "@/lib/data";
 import { expenseByCategory, currentYM, BRL } from "@/lib/finance";
 import type { Category, Transaction, Budget } from "@/lib/types";
-
-// Accepts "1,234.50" (comma = thousands separator).
-function parseAmount(s: string): number {
-  return parseFloat(s.trim().replace(/,/g, ""));
-}
+import { locale, parseAmount, tr } from "@/lib/i18n";
 
 export default function BudgetPage() {
   const [data, setData] = useState<{
@@ -45,12 +41,12 @@ export default function BudgetPage() {
 
   const spent = expenseByCategory(data.transactions, currentYM());
   const budgetByCat = new Map(data.budgets.map((b) => [b.categoryId, b]));
-  const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
+  const monthLabel = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(new Date());
 
   async function save(categoryId: string) {
     const raw = drafts[categoryId];
     const val = parseAmount(raw ?? "");
-    if (!(val >= 0)) return setErr("Invalid amount.");
+    if (!(val >= 0)) return setErr(tr("Invalid amount.", "Valor inválido."));
     setBusy(true);
     setErr(null);
     try {
@@ -78,7 +74,7 @@ export default function BudgetPage() {
 
   return (
     <div>
-      <PageHeader title="Budget" subtitle={`Monthly cap per category · ${monthLabel}`} />
+      <PageHeader title={tr("Budget", "Orçamento")} subtitle={tr(`Monthly cap per category · ${monthLabel}`, `Teto mensal por categoria · ${monthLabel}`)} />
 
       {err && (
         <p className="mb-4 border-2 border-critical bg-critical/10 px-2 py-1 text-xs font-bold text-critical">
@@ -89,7 +85,7 @@ export default function BudgetPage() {
       <section className="nb-card p-5">
         {data.categories.length === 0 ? (
           <p className="py-6 text-center text-sm font-semibold text-muted">
-            Create categories first (Categories tab).
+            {tr("Create categories first (Categories tab).", "Crie categorias primeiro (aba Categorias).")}
           </p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -115,7 +111,7 @@ export default function BudgetPage() {
                           {BRL.format(spentAmt)} / {BRL.format(limit)}
                         </span>
                       ) : (
-                        <span className="tnum text-muted">spent: {BRL.format(spentAmt)}</span>
+                        <span className="tnum text-muted">{tr("spent:", "gasto:")} {BRL.format(spentAmt)}</span>
                       )}
                     </div>
                   </div>
@@ -137,7 +133,7 @@ export default function BudgetPage() {
                       value={drafts[c.id] ?? ""}
                       onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
                       inputMode="decimal"
-                      placeholder={b ? `change (${BRL.format(limit)})` : "set cap"}
+                      placeholder={b ? `${tr("change", "alterar")} (${BRL.format(limit)})` : tr("set cap", "definir teto")}
                       className="nb-input w-40 px-3 py-1.5 text-sm tnum"
                     />
                     <button
@@ -145,7 +141,7 @@ export default function BudgetPage() {
                       disabled={busy}
                       className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
                     >
-                      Save
+                      {tr("Save", "Salvar")}
                     </button>
                     {b && (
                       <button
@@ -153,12 +149,12 @@ export default function BudgetPage() {
                         disabled={busy}
                         className="nb-btn nb-btn-ghost px-3 py-1.5 text-xs text-critical"
                       >
-                        Remove cap
+                        {tr("Remove cap", "Remover teto")}
                       </button>
                     )}
                     {over && (
                       <span className="nb-chip bg-critical/10 px-2 py-0.5 text-[10px] text-critical">
-                        over budget
+                        {tr("over budget", "estourado")}
                       </span>
                     )}
                   </div>

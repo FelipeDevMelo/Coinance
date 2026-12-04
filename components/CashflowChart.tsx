@@ -7,6 +7,7 @@ import {
 import type { MonthPoint } from "@/lib/types";
 import { BRL } from "@/lib/finance";
 import { useColors } from "@/lib/useColors";
+import { tr } from "@/lib/i18n";
 
 // Cash flow: realized month + forecast from recurring rules.
 // Future months use a lighter color (semantic "forecast" hatching).
@@ -19,20 +20,20 @@ export default function CashflowChart({ data }: { data: MonthPoint[] }) {
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-            Projected cash flow
+            {tr("Projected cash flow", "Fluxo de caixa projetado")}
           </h2>
           <p className="ml-[1.4rem] text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
-            Net of each month (income − expenses) · not cumulative
+            {tr("Net of each month (income − expenses) · not cumulative", "Líquido de cada mês (receitas − despesas) · não acumulado")}
           </p>
         </div>
         <div className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-wide text-muted">
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 border-2 border-border-strong" style={{ background: colors["--series-1"] }} />
-            Realized
+            {tr("Realized", "Realizado")}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 border-2 border-border-strong opacity-40" style={{ background: colors["--series-1"] }} />
-            Forecast (recurring)
+            {tr("Forecast (recurring)", "Previsto (fixas)")}
           </span>
         </div>
       </div>
@@ -57,13 +58,13 @@ export default function CashflowChart({ data }: { data: MonthPoint[] }) {
             <ReferenceLine y={0} stroke={colors["--text-muted"]} />
             <Tooltip
               cursor={{ fill: "var(--gridline)", opacity: 0.3 }}
-              formatter={(v: number) => [BRL.format(v), "Month net"]}
+              formatter={(v: number) => [BRL.format(v), tr("Month net", "Líquido do mês")]}
               labelFormatter={(l, payload) => {
                 const p =
                   Array.isArray(payload) && payload.length
                     ? (payload[0].payload as MonthPoint)
                     : null;
-                const suffix = p ? (p.isFuture ? " · forecast" : " · realized") : "";
+                const suffix = p ? (p.isFuture ? tr(" · forecast", " · previsto") : tr(" · realized", " · realizado")) : "";
                 return `${l}${suffix}`;
               }}
               contentStyle={{

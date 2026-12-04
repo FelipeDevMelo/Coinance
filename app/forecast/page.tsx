@@ -23,6 +23,7 @@ import type {
   Installment,
   Goal,
 } from "@/lib/types";
+import { locale, tr } from "@/lib/i18n";
 
 export default function Forecast() {
   const [data, setData] = useState<{
@@ -63,7 +64,7 @@ export default function Forecast() {
 
   const now = new Date();
   const competenceYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const competenceLabel = new Intl.DateTimeFormat("en-US", { month: "long" }).format(now);
+  const competenceLabel = new Intl.DateTimeFormat(locale(), { month: "long" }).format(now);
 
   // Forecast = recurring rules (from the view) + installments still to come.
   const points = mergeInstallments(data.points, data.installments);
@@ -78,8 +79,8 @@ export default function Forecast() {
   return (
     <div>
       <PageHeader
-        title="Forecast"
-        subtitle="Upcoming months — recurring income and expenses + installments due"
+        title={tr("Forecast", "Projeção")}
+        subtitle={tr("Upcoming months — recurring income and expenses + installments due", "Próximos meses — receitas e despesas fixas + parcelas a vencer")}
       />
 
       <div className="mb-6">
@@ -89,19 +90,19 @@ export default function Forecast() {
       {/* Monthly commitment: recurring rules + this month's installments together */}
       <section className="nb-card mb-6 p-5">
         <h2 className="mb-3 text-xs font-black uppercase tracking-wide text-muted">
-          {competenceLabel} commitments (recurring + installments)
+          {tr(`${competenceLabel} commitments (recurring + installments)`, `Compromissos de ${competenceLabel} (fixas + parcelas)`)}
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Recurring income</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">{tr("Recurring income", "Receitas fixas")}</div>
             <div className="mt-1 text-lg font-black tnum text-good">+{BRL.format(fx.income)}</div>
           </div>
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Recurring expenses</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">{tr("Recurring expenses", "Despesas fixas")}</div>
             <div className="mt-1 text-lg font-black tnum text-ink">−{BRL.format(fx.expense)}</div>
           </div>
           <div className="border-2 border-hairline p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">This month's installments</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">{tr("This month's installments", "Parcelas do mês")}</div>
             <div className="mt-1 text-lg font-black tnum text-ink">−{BRL.format(installmentsMonth)}</div>
           </div>
         </div>
@@ -109,14 +110,14 @@ export default function Forecast() {
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="border-2 border-border-strong bg-surface-2 p-3">
             <div className="text-[10px] font-bold uppercase tracking-wide text-muted">
-              Total outflow <span className="normal-case">(recurring + installments)</span>
+              {tr("Total outflow", "Total de saídas")} <span className="normal-case">{tr("(recurring + installments)", "(fixas + parcelas)")}</span>
             </div>
             <div className="mt-1 text-xl font-black tnum text-critical">
               −{BRL.format(fx.expense + installmentsMonth)}
             </div>
           </div>
           <div className="border-2 border-border-strong bg-surface-2 p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">Net left over</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide text-muted">{tr("Net left over", "Sobra líquida")}</div>
             <div
               className={`mt-1 text-xl font-black tnum ${
                 netCommitment >= 0 ? "text-good" : "text-critical"
@@ -128,9 +129,10 @@ export default function Forecast() {
         </div>
 
         <p className="mt-3 text-[11px] text-muted">
-          Total outflow = recurring expenses + installments active in {competenceLabel}.
-          Net left over = recurring income − total outflow. The “fixed net” on the
-          card below only covers recurring rules (no installments).
+          {tr(
+            `Total outflow = recurring expenses + installments active in ${competenceLabel}. Net left over = recurring income − total outflow. The “fixed net” on the card below only covers recurring rules (no installments).`,
+            `Total de saídas = despesas fixas + parcelas ativas em ${competenceLabel}. Sobra líquida = receitas fixas − total de saídas. O “líquido fixo” no cartão abaixo considera só as fixas (sem parcelas).`
+          )}
         </p>
       </section>
 

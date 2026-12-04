@@ -4,11 +4,7 @@ import { useState } from "react";
 import { createRule, updateRule, deleteRule, setPaid } from "@/lib/data";
 import { fixedMonthlyLoad, BRL } from "@/lib/finance";
 import type { RecurringRule, Category, Goal, TxType } from "@/lib/types";
-
-// Accepts "70", "70.50" and "1,234.56" (comma = thousands separator).
-function parseAmount(s: string): number {
-  return parseFloat(s.trim().replace(/,/g, ""));
-}
+import { parseAmount, tr } from "@/lib/i18n";
 
 type FormState = {
   description: string;
@@ -81,9 +77,9 @@ export default function RecurringRulesManager({
     e.preventDefault();
     const amount = parseAmount(form.amount);
     const day = parseInt(form.day, 10);
-    if (!form.description.trim()) return setErr("Description is required.");
-    if (!(amount > 0)) return setErr("Amount must be greater than zero.");
-    if (!(day >= 1 && day <= 31)) return setErr("Day must be between 1 and 31.");
+    if (!form.description.trim()) return setErr(tr("Description is required.", "A descrição é obrigatória."));
+    if (!(amount > 0)) return setErr(tr("Amount must be greater than zero.", "O valor deve ser maior que zero."));
+    if (!(day >= 1 && day <= 31)) return setErr(tr("Day must be between 1 and 31.", "O dia deve ser entre 1 e 31."));
 
     setBusy(true);
     setErr(null);
@@ -108,7 +104,7 @@ export default function RecurringRulesManager({
   }
 
   async function remove(r: RecurringRule) {
-    if (!window.confirm(`Delete the recurring rule "${r.description}"?`)) return;
+    if (!window.confirm(tr(`Delete the recurring rule "${r.description}"?`, `Excluir a conta fixa "${r.description}"?`))) return;
     setBusy(true);
     try {
       await deleteRule(r.id);
@@ -136,22 +132,22 @@ export default function RecurringRulesManager({
     <section className="nb-card p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="nb-mark text-base font-black uppercase tracking-tight text-ink">
-          Recurring rules
+          {tr("Recurring rules", "Contas fixas")}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            fixed net:{" "}
-            <span className="tnum text-ink">{BRL.format(fixed.net)}</span> /month
+            {tr("fixed net:", "líquido fixo:")}{" "}
+            <span className="tnum text-ink">{BRL.format(fixed.net)}</span> {tr("/month", "/mês")}
           </span>
           <span className="nb-chip bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
-            {paidCount}/{rules.length} paid · {competenceLabel}
+            {paidCount}/{rules.length} {tr("paid", "pagas")} · {competenceLabel}
           </span>
           <button
             onClick={openAdd}
             disabled={busy}
             className="nb-btn nb-btn-primary px-3 py-1.5 text-xs"
           >
-            + New rule
+            {tr("+ New rule", "+ Nova fixa")}
           </button>
         </div>
       </div>
@@ -171,7 +167,7 @@ export default function RecurringRulesManager({
             autoFocus
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Description"
+            placeholder={tr("Description", "Descrição")}
             className="nb-input col-span-2 px-3 py-2 text-sm"
           />
           <select
@@ -181,15 +177,15 @@ export default function RecurringRulesManager({
             }
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
+            <option value="expense">{tr("Expense", "Despesa")}</option>
+            <option value="income">{tr("Income", "Receita")}</option>
           </select>
           <select
             value={form.categoryId}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             className="nb-input px-2 py-2 text-sm"
           >
-            <option value="">— category —</option>
+            <option value="">{tr("— category —", "— categoria —")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -200,32 +196,32 @@ export default function RecurringRulesManager({
             value={form.day}
             onChange={(e) => setForm({ ...form, day: e.target.value })}
             inputMode="numeric"
-            placeholder="Day"
+            placeholder={tr("Day", "Dia")}
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <input
             value={form.amount}
             onChange={(e) => setForm({ ...form, amount: e.target.value })}
             inputMode="decimal"
-            placeholder="Amount"
+            placeholder={tr("Amount", "Valor")}
             className="nb-input px-3 py-2 text-sm tnum"
           />
           <label className="col-span-2 flex items-center gap-2 md:col-span-6">
             <span className="text-[11px] font-bold uppercase tracking-wide text-muted">
-              Feeds goal
+              {tr("Feeds goal", "Alimenta a meta")}
             </span>
             <select
               value={form.goalId}
               onChange={(e) => setForm({ ...form, goalId: e.target.value })}
               className="nb-input px-2 py-2 text-sm"
             >
-              <option value="">— none —</option>
+              <option value="">{tr("— none —", "— nenhuma —")}</option>
               {goals.map((g) => (
                 <option key={g.id} value={g.id}>{g.name}</option>
               ))}
             </select>
             <span className="text-[10px] text-muted">
-              (when marked as paid, the amount goes to the goal)
+              {tr("(when marked as paid, the amount goes to the goal)", "(ao marcar como paga, o valor vai para a meta)")}
             </span>
           </label>
           <div className="col-span-2 flex gap-2 md:col-span-6">
@@ -234,7 +230,7 @@ export default function RecurringRulesManager({
               disabled={busy}
               className="nb-btn nb-btn-primary px-4 py-2 text-xs"
             >
-              {busy ? "Saving…" : editingId ? "Save" : "Add"}
+              {busy ? tr("Saving…", "Salvando…") : editingId ? tr("Save", "Salvar") : tr("Add", "Adicionar")}
             </button>
             <button
               type="button"
@@ -242,7 +238,7 @@ export default function RecurringRulesManager({
               disabled={busy}
               className="nb-btn nb-btn-ghost px-4 py-2 text-xs"
             >
-              Cancel
+              {tr("Cancel", "Cancelar")}
             </button>
           </div>
         </form>
@@ -250,7 +246,7 @@ export default function RecurringRulesManager({
 
       {rules.length === 0 ? (
         <p className="py-6 text-center text-sm font-semibold text-muted">
-          No recurring rules yet. Click “+ New rule”.
+          {tr("No recurring rules yet. Click “+ New rule”.", "Nenhuma conta fixa ainda. Clique em “+ Nova fixa”.")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -270,7 +266,7 @@ export default function RecurringRulesManager({
                       disabled={busy}
                       onChange={(e) => togglePaid(r, e.target.checked)}
                       className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--good)]"
-                      title={paid ? "Marked as paid" : "Mark as paid"}
+                      title={paid ? tr("Marked as paid", "Marcada como paga") : tr("Mark as paid", "Marcar como paga")}
                     />
                     <span
                       className={`min-w-0 break-words text-sm font-bold text-ink ${
@@ -294,7 +290,7 @@ export default function RecurringRulesManager({
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[1.9rem] text-[11px] font-bold uppercase tracking-wide text-muted">
                   <span>{catName(r.categoryId)}</span>
                   <span>·</span>
-                  <span>day {r.dayOfMonth}</span>
+                  <span>{tr("day", "dia")} {r.dayOfMonth}</span>
                   {goalName(r.goalId) && (
                     <span className="nb-chip bg-surface-2 px-1.5 py-0.5 text-[9px] text-accent">
                       → {goalName(r.goalId)}
@@ -309,14 +305,14 @@ export default function RecurringRulesManager({
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px]"
                   >
-                    Edit
+                    {tr("Edit", "Editar")}
                   </button>
                   <button
                     onClick={() => remove(r)}
                     disabled={busy}
                     className="nb-btn nb-btn-ghost px-3 py-1.5 text-[11px] text-critical"
                   >
-                    Delete
+                    {tr("Delete", "Excluir")}
                   </button>
                 </div>
               </li>
@@ -326,8 +322,10 @@ export default function RecurringRulesManager({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        “Paid” only applies to the current month ({competenceLabel}); it resets
-        next month. Add a rule once and the app forecasts it forward.
+        {tr(
+          `“Paid” only applies to the current month (${competenceLabel}); it resets next month. Add a rule once and the app forecasts it forward.`,
+          `“Paga” vale só para o mês atual (${competenceLabel}) e zera no mês seguinte. Cadastre uma vez e o app projeta para a frente.`
+        )}
       </p>
     </section>
   );

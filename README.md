@@ -10,7 +10,27 @@ other people sign up and use it with manual entry.
 ![Next.js](https://img.shields.io/badge/Next.js-14-black)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge%20Functions-3ECF8E)
 
-<!-- TODO: add screenshots/GIF (desktop and mobile) under docs/ -->
+## Screenshots
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Forecast | Transactions |
+|---|---|
+| ![Forecast](docs/screenshots/forecast.png) | ![Transactions](docs/screenshots/transactions.png) |
+
+| Goals | Sign in |
+|---|---|
+| ![Goals](docs/screenshots/goals.png) | ![Sign in](docs/screenshots/login.png) |
+
+**Mobile (Brazilian Portuguese)**
+
+<p>
+  <img src="docs/screenshots/mobile-dashboard-pt.png" width="240" alt="Mobile dashboard">
+  <img src="docs/screenshots/mobile-transactions-pt.png" width="240" alt="Mobile transactions">
+  <img src="docs/screenshots/mobile-forecast-pt.png" width="240" alt="Mobile forecast">
+</p>
+
+All data in the screenshots is fictional.
 
 ## Features
 
@@ -21,6 +41,7 @@ other people sign up and use it with manual entry.
 - **Budgets** per category, **savings goals** (e.g. emergency fund) and alerts
 - **Editable categories** + **automatic categorization rules**
 - **Transfers** between your own accounts, kept out of the totals
+- **English and Brazilian Portuguese**
 - **Responsive PWA** (sidebar on desktop, bottom navigation on mobile), light/dark theme
 
 ## Architecture
@@ -63,7 +84,8 @@ deploy) is in **[DEPLOY.md](DEPLOY.md)**.
 > Without the Supabase variables the app has no data to show — there is no demo
 > mode yet (see the [ROADMAP](ROADMAP.md)).
 >
-> Pluggy covers **Brazilian** banks, so amounts are in BRL (the UI itself is in English).
+> Pluggy covers **Brazilian** banks, so amounts are in BRL. The UI is available in
+> English and Brazilian Portuguese.
 
 ## Security & privacy
 

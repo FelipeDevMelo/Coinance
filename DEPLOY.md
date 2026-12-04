@@ -60,6 +60,7 @@ Run **in this order**, one at a time, pasting each file's contents:
 - [ ] 🌐 `supabase/migrations/0008_transfers.sql`  (transfers + recreates the 2 views)
 - [ ] 🌐 `supabase/migrations/0009_english_view_names.sql`  (only renames views on older databases; no-op otherwise)
 - [ ] 🌐 `supabase/migrations/0010_multi_user.sql`  (server-only bank ids, starter categories, account deletion)
+- [ ] 🌐 `supabase/migrations/0011_starter_data_language.sql`  (starter categories in the sign-up language)
 - [ ] ⏸️ **`0003_cron.sql` waits for Phase 8** — it depends on the functions and the Vault
 
 ---

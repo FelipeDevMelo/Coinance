@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
+import { BrandMark } from "./brandMark";
 
-// App icon generated in code (no binary asset in the repo). A bold white "C"
-// on the neobrutalism theme's accent blue. Centered, large glyph, but inside
-// the safe zone so it works as a maskable icon on Android.
+// App icon generated in code (no binary asset in the repo). The coin stays
+// inside the central safe zone so it also works as a maskable Android icon.
 export function renderAppIcon(size: number) {
   return new ImageResponse(
     (
@@ -13,15 +13,10 @@ export function renderAppIcon(size: number) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#2f4fc4",
-          color: "#ffffff",
-          fontSize: Math.round(size * 0.6),
-          fontWeight: 900,
-          fontFamily: "sans-serif",
-          letterSpacing: "-0.04em",
+          background: "#3b5bdb",
         }}
       >
-        C
+        <BrandMark size={Math.round(size * 0.74)} />
       </div>
     ),
     { width: size, height: size }
