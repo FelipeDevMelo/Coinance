@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { applyTheme } from "@/lib/theme";
 import LanguageButton from "@/components/LanguageButton";
+import AccentPicker from "@/components/AccentPicker";
 import { BrandMark } from "@/lib/brandMark";
 import { tr } from "@/lib/i18n";
 
@@ -80,6 +81,7 @@ export default function MobileNav({
           })}
         </nav>
         <div className="mt-auto">
+          <AccentPicker className="mb-3" />
           <LanguageButton className="nb-btn nb-btn-ghost mb-2 w-full px-3 py-2.5 text-xs" />
           <button
             onClick={toggleTheme}
@@ -144,6 +146,7 @@ export default function MobileNav({
 
             <div className="my-3 border-t-2 border-hairline" />
 
+            <AccentPicker className="mb-3" />
             <LanguageButton className="nb-btn nb-btn-ghost mb-2 w-full px-3 py-3 text-xs" />
             <button
               onClick={toggleTheme}

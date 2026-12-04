@@ -5,6 +5,8 @@ import LanguageProvider from "@/components/LanguageProvider";
 
 export const metadata: Metadata = {
   title: "Coinance",
+  // The app has its own language switch; browser auto-translate mangles names.
+  other: { google: "notranslate" },
   description: "Self-hosted personal finance: Open Finance sync, budgets, goals and cash-flow forecast",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" translate="no">
       <body>
         <LanguageProvider>
           <AuthGate>{children}</AuthGate>
